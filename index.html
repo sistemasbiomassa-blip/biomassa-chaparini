@@ -1830,6 +1830,7 @@ table.ger-tab .num{font-family:'JetBrains Mono',monospace;font-variant-numeric:t
             <select id="maqAbFiltroFloresta" onchange="renderMaqAbastTable()"><option value="">Todas as florestas</option></select>
             <select id="maqAbFiltroMaq" onchange="renderMaqAbastTable()"><option value="">Todas as máquinas</option></select>
             <button class="btn btn-primary btn-sm" id="maqAbAddBtn" onclick="openMaqAbastModal()" style="display:none">➕ Novo abastecimento</button>
+            <button class="btn btn-secondary" onclick="exportMaqAbastPDF()" style="font-size:12px">📄 Exportar PDF</button>
           </div>
           <div id="maqAbKpis"></div>
           <div class="table-container">
@@ -4100,11 +4101,10 @@ function _maqPopAbastSelects(){
   if(sf && sf.options.length<=1){ _maqOrdAlfa(BASE.localCarga).forEach(function(fl){ var o=document.createElement('option'); o.textContent=fl; sf.appendChild(o); }); }
 }
 
-function renderMaqAbastTable(){
-  var cont=document.getElementById('maqAbTableContainer'); if(!cont) return;
-  _maqPopAbastSelects();
-  var admin=maqIsAdmin();
-  var addBtn=document.getElementById('maqAbAddBtn'); if(addBtn) addBtn.style.display=maqCanLancar()?'inline-flex':'none';
+// Recorte da aba: os quatro filtros lidos da tela mais as linhas que passam por eles, já
+// ordenadas (mais recente primeiro). A tabela e o relatório em PDF chamam esta mesma
+// função — assim o papel nunca discorda do que a pessoa está vendo.
+function _maqAbFiltrar(){
   var di=(document.getElementById('maqAbIni')||{}).value||'';
   var df=(document.getElementById('maqAbFim')||{}).value||'';
   var fMaq=(document.getElementById('maqAbFiltroMaq')||{}).value||'';
@@ -4117,6 +4117,16 @@ function renderMaqAbastTable(){
     return true;
   });
   rows.sort(function(a,b){ return String(b.DATA||'').localeCompare(String(a.DATA||'')); });
+  return {di:di,df:df,fMaq:fMaq,fFl:fFl,rows:rows};
+}
+
+function renderMaqAbastTable(){
+  var cont=document.getElementById('maqAbTableContainer'); if(!cont) return;
+  _maqPopAbastSelects();
+  var admin=maqIsAdmin();
+  var addBtn=document.getElementById('maqAbAddBtn'); if(addBtn) addBtn.style.display=maqCanLancar()?'inline-flex':'none';
+  var F=_maqAbFiltrar(), rows=F.rows;
+  var di=F.di, df=F.df, fMaq=F.fMaq, fFl=F.fFl;
   document.getElementById('maqAbCount').textContent=rows.length+(rows.length===1?' registro':' registros');
   // Totais ANTES do desenho da tabela (ver comentário igual em maq-manutencao.js).
   var totLit=0, totVal=0;
@@ -4268,6 +4278,165 @@ function confirmMaqAbastDelete(){
     loadFromSheets(function(){ if(document.getElementById('pageMaquinarios').classList.contains('active')) renderMaqAbastTable(); });
   });
 }
+// ==================== RELATÓRIO EM PDF DOS ABASTECIMENTOS ====================
+// Mesma folha dos relatórios do Financeiro e da Produção: retrato, cabeçalho verde com
+// logo, filtros aplicados, uma linha de cards e a tabela. O recorte sai de _maqAbFiltrar(),
+// o mesmo da tela, então o papel lista exatamente os abastecimentos que estão filtrados.
+// A observação do lançamento fica fora: em retrato não cabe uma 11ª coluna de texto livre
+// sem apertar as outras.
+function _maqAbRelFiltrosTxt(F){
+  var fl=[];
+  if(F.di||F.df) fl.push('Período: '+(F.di?formatDateBR(F.di):'(início)')+' até '+(F.df?formatDateBR(F.df):'(hoje)'));
+  if(F.fFl) fl.push('Floresta: '+F.fFl);
+  if(F.fMaq) fl.push('Máquina: '+maqNome(F.fMaq));
+  return fl.join(' · ')||'Todos os períodos · todas as máquinas';
+}
+
+function _maqAbRelCabecalho(titulo,filtrosTxt){
+  var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+_maqEsc(titulo)+'</title><style>';
+  html+='*{margin:0;padding:0;box-sizing:border-box}';
+  html+='body{font-family:Arial,sans-serif;padding:14px;color:#222;font-size:10px}';
+  html+='.rep-head{display:flex;align-items:center;gap:14px;border-bottom:2px solid #0D692C;padding-bottom:10px;margin-bottom:12px}';
+  html+='.rep-head img{width:54px;height:54px;border-radius:8px;object-fit:cover}';
+  html+='.rep-head h1{font-size:18px;color:#085425;line-height:1.1}';
+  html+='.rep-head .sub{font-size:11px;color:#444;margin-top:2px}';
+  html+='.rep-head .gen{font-size:9px;color:#888;margin-top:3px}';
+  html+='.aviso{border:1px solid #d9b382;background:#fdf6ec;border-radius:6px;padding:6px 9px;font-size:9px;color:#6b4e16;margin-bottom:12px}';
+  html+='.kpi-row{display:grid;gap:6px;margin-bottom:14px}';
+  html+='.kpi-card{border:1px solid #ccc;border-radius:8px;padding:6px 3px;text-align:center}';
+  html+='.kpi-icon{font-size:12px;margin-bottom:2px}';
+  html+='.kpi-value{font-size:13px;font-weight:700;color:#085425}';
+  html+='.kpi-label{font-size:7px;text-transform:uppercase;color:#666;margin-top:2px;letter-spacing:.2px}';
+  html+='h2{font-size:11px;color:#0D692C;margin:0 0 4px;text-transform:uppercase;letter-spacing:.3px}';
+  html+='table{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:14px}';
+  html+='th,td{border:1px solid #ccc;padding:3px 4px;font-size:8px;text-align:center;vertical-align:middle;overflow-wrap:anywhere}';
+  html+='th{background:#0D692C;color:#fff;font-weight:600;font-size:7.5px;text-transform:uppercase}';
+  html+='tbody tr:nth-child(even){background:#f4f8fb}';
+  html+='td.num{text-align:right;font-variant-numeric:tabular-nums}';
+  html+='td.esq{text-align:left}';
+  html+='tfoot td{background:#eaf2ea;font-weight:700;font-size:8.5px;border-top:2px solid #0D692C}';
+  html+='thead{display:table-header-group}tr{page-break-inside:avoid}';
+  html+='.foot{margin-top:10px;font-size:9px;color:#666;text-align:center}';
+  html+='@page{size:portrait;margin:10mm}';
+  html+='@media print{body{padding:0}}';
+  html+='</style></head><body>';
+  html+='<div class="rep-head"><img src="'+PDF_LOGO+'" alt="Logo">';
+  html+='<div><h1>BIOMASSA CHAPARINI</h1>';
+  html+='<div class="sub">'+_maqEsc(titulo)+'</div>';
+  html+='<div class="sub"><b>Filtros:</b> '+_maqEsc(filtrosTxt)+'</div>';
+  html+='<div class="gen">Gerado em '+new Date().toLocaleString('pt-BR')+'</div>';
+  html+='</div></div>';
+  return html;
+}
+
+// cards numa linha só, largura dividida igualmente: [[icone, valor, rótulo], ...]
+function _maqAbRelCards(cards){
+  var html='<div class="kpi-row" style="grid-template-columns:repeat('+cards.length+',1fr)">';
+  cards.forEach(function(c){
+    html+='<div class="kpi-card"><div class="kpi-icon">'+c[0]+'</div><div class="kpi-value">'+c[1]+'</div><div class="kpi-label">'+c[2]+'</div></div>';
+  });
+  return html+'</div>';
+}
+
+function exportMaqAbastPDF(){
+  // a janela abre já no clique: se esperar o processamento, o navegador bloqueia calado
+  var win=window.open('','_blank');
+  if(!win){ showToast('Seu navegador bloqueou a janela do PDF. Permita pop-ups para este site.',true); return; }
+
+  var F=_maqAbFiltrar(), rows=F.rows;
+  var tLit=0, tVal=0, litSemValor=0, porMaq={};
+  rows.forEach(function(r){
+    var lit=num(r.LITROS), val=num(r.VALOR_TOTAL);
+    tLit+=lit; tVal+=val;
+    // litro sem preço lançado (lançamento antigo importado) puxa o preço médio pra baixo;
+    // fica contado à parte pra poder avisar embaixo da tabela.
+    if(val<=0&&lit>0) litSemValor+=lit;
+    // agrupa pelo ID, não pelo nome: duas máquinas cadastradas com a mesma identificação
+    // virariam uma só linha no resumo (e o card de máquinas contaria uma a menos).
+    var idm=String(r.ID_MAQUINA);
+    if(!porMaq[idm]) porMaq[idm]={nome:maqNome(r.ID_MAQUINA),n:0,lit:0,val:0};
+    var p=porMaq[idm]; p.n++; p.lit+=lit; p.val+=val;
+  });
+  var maqs=Object.keys(porMaq).sort(function(a,b){ return porMaq[b].val-porMaq[a].val; });
+  var pMedio=tLit>0?tVal/tLit:0;
+
+  var html=_maqAbRelCabecalho('Relatório de Abastecimentos — Maquinários',_maqAbRelFiltrosTxt(F));
+  html+=_maqAbRelCards([
+    ['⛽',String(rows.length),rows.length===1?'Abastecimento':'Abastecimentos'],
+    ['🪣',numBR(tLit,2)+' L','Total de Litros'],
+    ['💰','R$'+numBR(tVal,2),'Valor Total'],
+    ['📊','R$'+numBR(pMedio,2),'Preço Médio/Litro'],
+    ['🚜',String(maqs.length),maqs.length===1?'Máquina':'Máquinas']
+  ]);
+
+  if(!rows.length){
+    html+='<p style="padding:20px;text-align:center;color:#888">Nenhum abastecimento encontrado para os filtros aplicados.</p>';
+    _maqAbRelFechar(win,html); return;
+  }
+
+  // Resumo por máquina só quando há mais de uma: com uma só, repetiria os cards de cima.
+  if(maqs.length>1){
+    html+='<h2>Resumo por máquina</h2>';
+    html+='<table><colgroup><col style="width:34%"><col style="width:10%"><col style="width:14%"><col style="width:14%"><col style="width:16%"><col style="width:12%"></colgroup>';
+    html+='<thead><tr><th>Máquina</th><th>Abast.</th><th>Litros</th><th>Preço Médio/L</th><th>Valor Total</th><th>% do Total</th></tr></thead><tbody>';
+    maqs.forEach(function(idm){
+      var p=porMaq[idm], pm=p.lit>0?p.val/p.lit:0, pct=tVal>0?(p.val/tVal*100):0;
+      html+='<tr><td class="esq">'+_maqEsc(p.nome)+'</td>'+
+        '<td class="num">'+p.n+'</td>'+
+        '<td class="num">'+numBR(p.lit,2)+'</td>'+
+        '<td class="num">'+(p.lit>0?'R$'+numBR(pm,2):'-')+'</td>'+
+        '<td class="num">R$'+numBR(p.val,2)+'</td>'+
+        '<td class="num">'+numBR(pct,1)+'%</td></tr>';
+    });
+    html+='</tbody><tfoot><tr><td class="esq">TOTAL</td>'+
+      '<td class="num">'+rows.length+'</td>'+
+      '<td class="num">'+numBR(tLit,2)+'</td>'+
+      '<td class="num">R$'+numBR(pMedio,2)+'</td>'+
+      '<td class="num">R$'+numBR(tVal,2)+'</td>'+
+      '<td class="num">100,0%</td></tr></tfoot></table>';
+  }
+
+  html+='<h2>Abastecimentos lançados</h2>';
+  html+='<table><colgroup><col style="width:7.5%"><col style="width:14%"><col style="width:12%"><col style="width:8.5%">'+
+        '<col style="width:9.5%"><col style="width:12%"><col style="width:7.5%"><col style="width:7%"><col style="width:9%"><col style="width:13%"></colgroup>';
+  html+='<thead><tr><th>Data</th><th>Máquina</th><th>Floresta</th><th>Leitura</th><th>Comb.</th><th>Tanque / Posto</th><th>Litros</th><th>R$/L</th><th>Total</th><th>Operador</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    var leitura=(r.HORIMETRO!==''&&r.HORIMETRO!=null)?(numBR(num(r.HORIMETRO),0)+' h'):((r.KM!==''&&r.KM!=null)?(numBR(num(r.KM),0)+' km'):'-');
+    var fl=maqFlorestaDoLancamento(r);
+    var val=num(r.VALOR_TOTAL);
+    html+='<tr><td>'+formatDateBR(r.DATA)+'</td>'+
+      '<td class="esq">'+_maqEsc(maqNome(r.ID_MAQUINA))+'</td>'+
+      '<td class="esq">'+(fl?_maqEsc(fl):'—')+'</td>'+
+      '<td class="num">'+leitura+'</td>'+
+      '<td>'+_maqEsc(r.TIPO_COMBUSTIVEL||'-')+'</td>'+
+      '<td class="esq">'+_maqEsc(r.TANQUE_POSTO||'-')+'</td>'+
+      '<td class="num">'+numBR(num(r.LITROS),2)+'</td>'+
+      '<td class="num">'+(num(r.PRECO_LITRO)?'R$'+numBR(num(r.PRECO_LITRO),2):'-')+'</td>'+
+      '<td class="num">'+(val?'R$'+numBR(val,2):'-')+'</td>'+
+      '<td class="esq">'+_maqEsc(r.OPERADOR||'-')+'</td></tr>';
+  });
+  html+='</tbody><tfoot><tr><td class="esq" colspan="6">TOTAIS</td>'+
+    '<td class="num">'+numBR(tLit,2)+'</td>'+
+    '<td class="num">R$'+numBR(pMedio,2)+'</td>'+
+    '<td class="num">R$'+numBR(tVal,2)+'</td>'+
+    '<td></td></tr></tfoot></table>';
+
+  if(litSemValor>0){
+    html+='<div class="aviso">⚠️ '+numBR(litSemValor,2)+' L lançados sem preço por litro. Esses litros entram na coluna Litros, '+
+          'mas não no Valor Total — o preço médio deste relatório fica abaixo do real.</div>';
+  }
+  html+='<div class="foot">'+rows.length+' abastecimento(s) · '+maqs.length+' máquina(s) · '+numBR(tLit,2)+' L · R$'+numBR(tVal,2)+'</div>';
+
+  _maqAbRelFechar(win,html);
+}
+
+function _maqAbRelFechar(win,html){
+  html+='<script>window.onload=function(){setTimeout(function(){window.print()},300)}<'+'/script>';
+  html+='</body></html>';
+  win.document.write(html);
+  win.document.close();
+}
+
 // ===== FIM MÓDULO MAQUINÁRIOS (parte 3) =====
 
 </script>
