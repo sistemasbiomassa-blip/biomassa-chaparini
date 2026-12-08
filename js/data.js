@@ -654,39 +654,14 @@ function saveEdit(){
   // KM e Litros obrigatórios juntos (mesma regra do Cadastro, sem a validação sequencial por mês)
   if(updates['KM'] && !updates['QTDADE LITROS']){ showToast('⚠️ Se informar KM, informe também Qtde Litros!', true); return; }
   if(updates['QTDADE LITROS'] && !updates['KM']){ showToast('⚠️ Se informar Litros, informe também o KM!', true); return; }
-  // KM contra histórico da placa por DATA (mesma regra "inteligente" do Cadastro, ignorando o próprio registro)
-  // Validação final de verdade acontece no banco (trigger); isso aqui só dá feedback rápido antes de enviar.
+  // KM contra o histórico da placa por DATA — exatamente a mesma regra do Cadastro
+  // (validarKmSequencia em js/cadastro.js), ignorando o próprio registro. Vale igual para
+  // quem está COMPLEMENTANDO um lançamento: o piso olha qualquer data, não só o mês civil.
+  // Validação final de verdade acontece no banco (trigger validar_km_sequencia_cadastro);
+  // isso aqui só dá feedback rápido antes de enviar.
   if(updates['KM'] && updates['PLACA'] && updates['DATA']){
-    var kmValEdit = updates['KM'];
     var dtEdit = updates['DATA'];
-    var mesAtualEdit = dtEdit.substring(0,7);
-    var registrosMesEdit = DB.cadastro.filter(function(other){
-      return other!==r &&
-             _normPlacaCad(other.PLACA) === _normPlacaCad(updates['PLACA']) &&
-             other.KM && num(other.KM) > 0 &&
-             other.DATA && other.DATA.substring(0,7) === mesAtualEdit;
-    });
-    var anterioresEdit = registrosMesEdit.filter(function(o){ return o.DATA <= dtEdit; }).map(function(o){ return num(o.KM); });
-    var posterioresEdit = registrosMesEdit.filter(function(o){ return o.DATA > dtEdit; });
-    if(anterioresEdit.length > 0){
-      var ultimoKMEdit = Math.max.apply(null, anterioresEdit);
-      if(kmValEdit <= ultimoKMEdit){
-        showToast('⚠️ KM inválido! O último KM desta placa até esta data é ' + numBR(ultimoKMEdit,2) + '. Informe um valor maior.', true);
-        return;
-      }
-      if(kmValEdit > ultimoKMEdit + 2500){
-        showToast('⚠️ KM inválido! O valor ' + numBR(kmValEdit,2) + ' ultrapassa o limite de 2.500 km acima do último registrado até esta data (' + numBR(ultimoKMEdit,2) + ').', true);
-        return;
-      }
-    }
-    if(posterioresEdit.length > 0){
-      var proximoKMEdit = Math.min.apply(null, posterioresEdit.map(function(o){ return num(o.KM); }));
-      if(kmValEdit >= proximoKMEdit){
-        var proximoRegEdit = posterioresEdit.filter(function(o){ return num(o.KM) === proximoKMEdit; })[0];
-        showToast('⚠️ KM inválido! Já existe um lançamento posterior (' + formatDateBR(proximoRegEdit.DATA) + ') com KM ' + numBR(proximoKMEdit,2) + '. Informe um valor menor.', true);
-        return;
-      }
-    }
+    if(!validarKmSequencia(updates['KM'], updates['PLACA'], dtEdit, dtEdit.substring(0,7), r)) return;
   }
   // Nota Fiscal duplicada: removido (o próprio negócio usa a mesma nota em viagens diferentes — ver decisão da migração)
   showToast('⏳ Salvando alterações...');

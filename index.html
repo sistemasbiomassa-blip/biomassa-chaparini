@@ -2728,39 +2728,14 @@ function saveEdit(){
   // KM e Litros obrigatórios juntos (mesma regra do Cadastro, sem a validação sequencial por mês)
   if(updates['KM'] && !updates['QTDADE LITROS']){ showToast('⚠️ Se informar KM, informe também Qtde Litros!', true); return; }
   if(updates['QTDADE LITROS'] && !updates['KM']){ showToast('⚠️ Se informar Litros, informe também o KM!', true); return; }
-  // KM contra histórico da placa por DATA (mesma regra "inteligente" do Cadastro, ignorando o próprio registro)
-  // Validação final de verdade acontece no banco (trigger); isso aqui só dá feedback rápido antes de enviar.
+  // KM contra o histórico da placa por DATA — exatamente a mesma regra do Cadastro
+  // (validarKmSequencia em js/cadastro.js), ignorando o próprio registro. Vale igual para
+  // quem está COMPLEMENTANDO um lançamento: o piso olha qualquer data, não só o mês civil.
+  // Validação final de verdade acontece no banco (trigger validar_km_sequencia_cadastro);
+  // isso aqui só dá feedback rápido antes de enviar.
   if(updates['KM'] && updates['PLACA'] && updates['DATA']){
-    var kmValEdit = updates['KM'];
     var dtEdit = updates['DATA'];
-    var mesAtualEdit = dtEdit.substring(0,7);
-    var registrosMesEdit = DB.cadastro.filter(function(other){
-      return other!==r &&
-             _normPlacaCad(other.PLACA) === _normPlacaCad(updates['PLACA']) &&
-             other.KM && num(other.KM) > 0 &&
-             other.DATA && other.DATA.substring(0,7) === mesAtualEdit;
-    });
-    var anterioresEdit = registrosMesEdit.filter(function(o){ return o.DATA <= dtEdit; }).map(function(o){ return num(o.KM); });
-    var posterioresEdit = registrosMesEdit.filter(function(o){ return o.DATA > dtEdit; });
-    if(anterioresEdit.length > 0){
-      var ultimoKMEdit = Math.max.apply(null, anterioresEdit);
-      if(kmValEdit <= ultimoKMEdit){
-        showToast('⚠️ KM inválido! O último KM desta placa até esta data é ' + numBR(ultimoKMEdit,2) + '. Informe um valor maior.', true);
-        return;
-      }
-      if(kmValEdit > ultimoKMEdit + 2500){
-        showToast('⚠️ KM inválido! O valor ' + numBR(kmValEdit,2) + ' ultrapassa o limite de 2.500 km acima do último registrado até esta data (' + numBR(ultimoKMEdit,2) + ').', true);
-        return;
-      }
-    }
-    if(posterioresEdit.length > 0){
-      var proximoKMEdit = Math.min.apply(null, posterioresEdit.map(function(o){ return num(o.KM); }));
-      if(kmValEdit >= proximoKMEdit){
-        var proximoRegEdit = posterioresEdit.filter(function(o){ return num(o.KM) === proximoKMEdit; })[0];
-        showToast('⚠️ KM inválido! Já existe um lançamento posterior (' + formatDateBR(proximoRegEdit.DATA) + ') com KM ' + numBR(proximoKMEdit,2) + '. Informe um valor menor.', true);
-        return;
-      }
-    }
+    if(!validarKmSequencia(updates['KM'], updates['PLACA'], dtEdit, dtEdit.substring(0,7), r)) return;
   }
   // Nota Fiscal duplicada: removido (o próprio negócio usa a mesma nota em viagens diferentes — ver decisão da migração)
   showToast('⏳ Salvando alterações...');
@@ -6705,6 +6680,73 @@ var _dupCadastroPendingKey=null;
 
 function _normPlacaCad(p){ return String(p||'').toUpperCase().replace(/\s+/g,''); }
 
+// ==================== SEQUENCIA DE KM (Cadastro e modal de Editar/Complementar) ====================
+// Regra unica usada pelos dois caminhos de gravacao — o mesmo que o trigger
+// validar_km_sequencia_cadastro faz no banco (supabase/migrations/0032_km_piso_sem_janela_mes.sql):
+//
+//   PISO      o KM tem de ser maior que o do ULTIMO lancamento da placa ate aquela data, em
+//             qualquer mes (desempate: maior KM do mesmo dia). Sem janela de mes: ate
+//             07/12/2026 a comparacao olhava so o mes civil, e por isso o primeiro
+//             abastecimento do mes de cada placa entrava sem piso nenhum. E o ultimo POR
+//             DATA, nao o maior KM da historia: usar o maximo trava a placa para sempre
+//             quando existe um KM inflado herdado da planilha (RIM8C68 ficou presa por um
+//             413.000 lancado em 16/03/2026, sendo que o lancamento seguinte e 325.187).
+//   TETO      2.500 km acima do maior KM DO MESMO MES ate aquela data. De proposito: medido
+//             no historico, teto fixo atravessando mes recusaria lancamento legitimo de placa
+//             que fica 7 a 98 dias sem abastecer.
+//   POSTERIOR o proximo lancamento por data nao pode ter KM menor ou igual — espelho do piso,
+//             tambem sem janela de mes. E o que permite lancar abastecimento retroativo.
+//
+// ignorar: a propria linha, quando a validacao roda numa edicao (nao se compara consigo mesma).
+// Devolve true se pode gravar; se nao, ja mostra o toast e devolve false.
+function validarKmSequencia(kmVal, placa, dt, mesAtual, ignorar){
+  var registros = DB.cadastro.filter(function(r){
+    return r !== ignorar &&
+           _normPlacaCad(r.PLACA) === _normPlacaCad(placa) &&
+           r.KM && num(r.KM) > 0 && r.DATA;
+  });
+  var anteriores = registros.filter(function(r){ return r.DATA <= dt; });
+  var posteriores = registros.filter(function(r){ return r.DATA > dt; });
+
+  if(anteriores.length > 0){
+    // ultimo POR DATA (e nao o maior KM) — ver nota acima
+    var regAnterior = anteriores.reduce(function(a,b){
+      if(b.DATA > a.DATA) return b;
+      if(b.DATA === a.DATA && num(b.KM) > num(a.KM)) return b;
+      return a;
+    });
+    var ultimoKM = num(regAnterior.KM);
+    if(kmVal <= ultimoKM){
+      showToast('⚠️ KM inválido! O último KM desta placa é ' + numBR(ultimoKM,2) +
+                ' (lançamento de ' + formatDateBR(regAnterior.DATA) + '). Informe um valor maior.', true);
+      return false;
+    }
+    var anterioresMes = anteriores.filter(function(r){ return r.DATA.substring(0,7) === mesAtual; });
+    if(anterioresMes.length > 0){
+      var ultimoKMMes = Math.max.apply(null, anterioresMes.map(function(r){ return num(r.KM); }));
+      if(kmVal > ultimoKMMes + 2500){
+        showToast('⚠️ KM inválido! O valor ' + numBR(kmVal,2) + ' ultrapassa o limite de 2.500 km acima do último registrado até esta data (' + numBR(ultimoKMMes,2) + ').', true);
+        return false;
+      }
+    }
+  }
+
+  if(posteriores.length > 0){
+    // proximo POR DATA, espelho do piso
+    var proximoReg = posteriores.reduce(function(a,b){
+      if(b.DATA < a.DATA) return b;
+      if(b.DATA === a.DATA && num(b.KM) < num(a.KM)) return b;
+      return a;
+    });
+    var proximoKM = num(proximoReg.KM);
+    if(kmVal >= proximoKM){
+      showToast('⚠️ KM inválido! Já existe um lançamento posterior (' + formatDateBR(proximoReg.DATA) + ') com KM ' + numBR(proximoKM,2) + '. Informe um valor menor.', true);
+      return false;
+    }
+  }
+  return true;
+}
+
 function checkDuplicadoCadastro(){
   var placa=document.getElementById('fPlaca').value;
   var dt=document.getElementById('fData').value;
@@ -6790,36 +6832,14 @@ function salvarCadastro(){
   // Regra 3: KM e Litros obrigatórios juntos
   if(kmVal && !litVal){ showToast('⚠️ Se informar KM, informe também Qtde Litros!', true); return; }
   if(litVal && !kmVal){ showToast('⚠️ Se informar Litros, informe também o KM!', true); return; }
-  // Regras 1 e 2: validar KM contra histórico do mês atual, respeitando a ORDEM DAS DATAS
-  // (permite lançar abastecimento retroativo com KM menor que lançamentos futuros já existentes)
+  // Regras 1 e 2: validar KM contra o histórico da placa, respeitando a ORDEM DAS DATAS
+  // (permite lançar abastecimento retroativo com KM menor que lançamentos futuros já existentes).
+  // O piso e o "posterior" olham QUALQUER data — antes só olhavam o mês civil, e por isso o
+  // primeiro abastecimento do mês de cada placa passava sem conferência nenhuma. O teto de
+  // 2.500 km continua valendo só dentro do mês (ver 0032_km_piso_sem_janela_mes.sql).
   if(kmVal && rec['PLACA']){
     var mesAtual = dt.substring(0,7); // YYYY-MM
-    var registrosMes = DB.cadastro.filter(function(r){
-      return _normPlacaCad(r.PLACA) === _normPlacaCad(rec['PLACA']) &&
-             r.KM && num(r.KM) > 0 &&
-             r.DATA && r.DATA.substring(0,7) === mesAtual;
-    });
-    var anteriores = registrosMes.filter(function(r){ return r.DATA <= dt; }).map(function(r){ return num(r.KM); });
-    var posteriores = registrosMes.filter(function(r){ return r.DATA > dt; });
-    if(anteriores.length > 0){
-      var ultimoKM = Math.max.apply(null, anteriores);
-      if(kmVal <= ultimoKM){
-        showToast('⚠️ KM inválido! O último KM desta placa até esta data é ' + numBR(ultimoKM,2) + '. Informe um valor maior.', true);
-        return;
-      }
-      if(kmVal > ultimoKM + 2500){
-        showToast('⚠️ KM inválido! O valor ' + numBR(kmVal,2) + ' ultrapassa o limite de 2.500 km acima do último registrado até esta data (' + numBR(ultimoKM,2) + ').', true);
-        return;
-      }
-    }
-    if(posteriores.length > 0){
-      var proximoKM = Math.min.apply(null, posteriores.map(function(r){ return num(r.KM); }));
-      if(kmVal >= proximoKM){
-        var proximoReg = posteriores.filter(function(r){ return num(r.KM) === proximoKM; })[0];
-        showToast('⚠️ KM inválido! Já existe um lançamento posterior (' + formatDateBR(proximoReg.DATA) + ') com KM ' + numBR(proximoKM,2) + '. Informe um valor menor.', true);
-        return;
-      }
-    }
+    if(!validarKmSequencia(kmVal, rec['PLACA'], dt, mesAtual, null)) return;
   }
   // ────────────────────────────────────────────────────────────────────────
 
