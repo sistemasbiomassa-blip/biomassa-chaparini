@@ -1149,6 +1149,7 @@
         </div>
         <div class="tab-content" id="tabMaqManut">
           <div class="filters">
+            <input id="maqMtBusca" type="text" class="filter-select maq-mt-busca" placeholder="🔎 O que foi feito... (ex.: mangueira, filtro, solda)" oninput="renderMaqManutTable()" title="Procura no serviço, na observação, na oficina e nos itens da nota fiscal">
             <input id="maqMtIni" type="date" onchange="renderMaqManutTable()" title="Data início">
             <input id="maqMtFim" type="date" onchange="renderMaqManutTable()" title="Data fim">
             <select id="maqMtFiltroFloresta" onchange="renderMaqManutTable()"><option value="">Todas as florestas</option></select>
@@ -1156,6 +1157,7 @@
             <select id="maqMtFiltroTipo" onchange="renderMaqManutTable()"><option value="">Todos os tipos</option><option>Preventiva</option><option>Corretiva</option><option>Insumo</option></select>
             <button class="btn btn-secondary btn-sm" id="maqNfeBtn" onclick="openMaqNfeModal()" style="display:none">📄 Importar Nota Fiscal</button>
             <button class="btn btn-primary btn-sm" id="maqMtAddBtn" onclick="openMaqManutModal()" style="display:none">➕ Registrar manutenção</button>
+            <button class="btn btn-secondary" onclick="exportMaqManutPDF()" style="font-size:12px">📄 Exportar PDF</button>
           </div>
           <div id="maqMtKpis"></div>
           <div class="table-container">

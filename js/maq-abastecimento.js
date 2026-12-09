@@ -246,7 +246,11 @@ function _maqAbRelFiltrosTxt(F){
   return fl.join(' · ')||'Todos os períodos · todas as máquinas';
 }
 
-function _maqAbRelCabecalho(titulo,filtrosTxt){
+// Cabecalho, cards e fechamento sao COMPARTILHADOS com o PDF de Maquinarios > Manutencao
+// (js/maq-manutencao.js). Moram aqui pelo mesmo motivo que maqFlorestaDoLancamento: foi a
+// primeira aba do modulo a precisar. Mexer na folha muda os dois relatorios de proposito —
+// eles tem de sair com a mesma cara.
+function _maqRelCabecalho(titulo,filtrosTxt){
   var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+_maqEsc(titulo)+'</title><style>';
   html+='*{margin:0;padding:0;box-sizing:border-box}';
   html+='body{font-family:Arial,sans-serif;padding:14px;color:#222;font-size:10px}';
@@ -284,7 +288,7 @@ function _maqAbRelCabecalho(titulo,filtrosTxt){
 }
 
 // cards numa linha só, largura dividida igualmente: [[icone, valor, rótulo], ...]
-function _maqAbRelCards(cards){
+function _maqRelCards(cards){
   var html='<div class="kpi-row" style="grid-template-columns:repeat('+cards.length+',1fr)">';
   cards.forEach(function(c){
     html+='<div class="kpi-card"><div class="kpi-icon">'+c[0]+'</div><div class="kpi-value">'+c[1]+'</div><div class="kpi-label">'+c[2]+'</div></div>';
@@ -314,8 +318,8 @@ function exportMaqAbastPDF(){
   var maqs=Object.keys(porMaq).sort(function(a,b){ return porMaq[b].val-porMaq[a].val; });
   var pMedio=tLit>0?tVal/tLit:0;
 
-  var html=_maqAbRelCabecalho('Relatório de Abastecimentos — Maquinários',_maqAbRelFiltrosTxt(F));
-  html+=_maqAbRelCards([
+  var html=_maqRelCabecalho('Relatório de Abastecimentos — Maquinários',_maqAbRelFiltrosTxt(F));
+  html+=_maqRelCards([
     ['⛽',String(rows.length),rows.length===1?'Abastecimento':'Abastecimentos'],
     ['🪣',numBR(tLit,2)+' L','Total de Litros'],
     ['💰','R$'+numBR(tVal,2),'Valor Total'],
@@ -325,7 +329,7 @@ function exportMaqAbastPDF(){
 
   if(!rows.length){
     html+='<p style="padding:20px;text-align:center;color:#888">Nenhum abastecimento encontrado para os filtros aplicados.</p>';
-    _maqAbRelFechar(win,html); return;
+    _maqRelFechar(win,html); return;
   }
 
   // Resumo por máquina só quando há mais de uma: com uma só, repetiria os cards de cima.
@@ -381,10 +385,10 @@ function exportMaqAbastPDF(){
   }
   html+='<div class="foot">'+rows.length+' abastecimento(s) · '+maqs.length+' máquina(s) · '+numBR(tLit,2)+' L · R$'+numBR(tVal,2)+'</div>';
 
-  _maqAbRelFechar(win,html);
+  _maqRelFechar(win,html);
 }
 
-function _maqAbRelFechar(win,html){
+function _maqRelFechar(win,html){
   html+='<script>window.onload=function(){setTimeout(function(){window.print()},300)}<'+'/script>';
   html+='</body></html>';
   win.document.write(html);
