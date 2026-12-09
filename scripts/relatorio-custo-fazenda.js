@@ -19,7 +19,8 @@ const PERFIS = {
     arquivo: 'custo-novo-acordo-jul-set-2026.xlsx',
     // A bomba do tanque parou de registrar as saídas, então o combustível de máquina
     // vem das ENTRADAS no tanque (aba Comboio), adotando que tudo que entrou foi usado.
-    tanqueComboio: 'FLORESTA - NOVO ACORDO',
+    // Renomeado em 09/12/2026: era 'FLORESTA - NOVO ACORDO' (migration 0033).
+    tanqueComboio: 'COMBOIO - NOVO ACORDO',
   },
 };
 

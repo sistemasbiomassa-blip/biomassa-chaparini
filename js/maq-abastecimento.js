@@ -35,9 +35,18 @@ function _maqPopAbastSelects(){
   }
   var sf=document.getElementById('maqAbFiltroFloresta');
   if(sf && sf.options.length<=1){ _maqOrdAlfa(BASE.localCarga).forEach(function(fl){ var o=document.createElement('option'); o.textContent=fl; sf.appendChild(o); }); }
+  // Local de abastecimento: so os que aparecem nos lancamentos, nao os 40 locais cadastrados.
+  // A lista de locais mistura 7 comboios proprios com 33 postos de terceiros, e a maioria
+  // nunca abasteceu maquina — um select com tudo seria quase todo de opcao morta.
+  var sp=document.getElementById('maqAbFiltroPosto');
+  if(sp && sp.options.length<=1){
+    var usados={};
+    DB.maqAbastecimento.forEach(function(r){ var v=String(r.TANQUE_POSTO||'').trim(); if(v) usados[v]=true; });
+    _maqOrdAlfa(Object.keys(usados)).forEach(function(p){ var o=document.createElement('option'); o.textContent=p; sp.appendChild(o); });
+  }
 }
 
-// Recorte da aba: os quatro filtros lidos da tela mais as linhas que passam por eles, já
+// Recorte da aba: os cinco filtros lidos da tela mais as linhas que passam por eles, já
 // ordenadas (mais recente primeiro). A tabela e o relatório em PDF chamam esta mesma
 // função — assim o papel nunca discorda do que a pessoa está vendo.
 function _maqAbFiltrar(){
@@ -45,15 +54,17 @@ function _maqAbFiltrar(){
   var df=(document.getElementById('maqAbFim')||{}).value||'';
   var fMaq=(document.getElementById('maqAbFiltroMaq')||{}).value||'';
   var fFl=(document.getElementById('maqAbFiltroFloresta')||{}).value||'';
+  var fPo=(document.getElementById('maqAbFiltroPosto')||{}).value||'';
   var rows=DB.maqAbastecimento.filter(function(r){
     if(di && String(r.DATA||'')<di) return false;
     if(df && String(r.DATA||'')>df) return false;
     if(fMaq && String(r.ID_MAQUINA)!==fMaq) return false;
     if(fFl && maqFlorestaDoLancamento(r)!==fFl) return false;
+    if(fPo && String(r.TANQUE_POSTO||'').trim()!==fPo) return false;
     return true;
   });
   rows.sort(function(a,b){ return String(b.DATA||'').localeCompare(String(a.DATA||'')); });
-  return {di:di,df:df,fMaq:fMaq,fFl:fFl,rows:rows};
+  return {di:di,df:df,fMaq:fMaq,fFl:fFl,fPo:fPo,rows:rows};
 }
 
 function renderMaqAbastTable(){
@@ -62,13 +73,13 @@ function renderMaqAbastTable(){
   var admin=maqIsAdmin();
   var addBtn=document.getElementById('maqAbAddBtn'); if(addBtn) addBtn.style.display=maqCanLancar()?'inline-flex':'none';
   var F=_maqAbFiltrar(), rows=F.rows;
-  var di=F.di, df=F.df, fMaq=F.fMaq, fFl=F.fFl;
+  var di=F.di, df=F.df, fMaq=F.fMaq, fFl=F.fFl, fPo=F.fPo;
   document.getElementById('maqAbCount').textContent=rows.length+(rows.length===1?' registro':' registros');
   // Totais ANTES do desenho da tabela (ver comentário igual em maq-manutencao.js).
   var totLit=0, totVal=0;
   rows.forEach(function(r){ totLit+=num(r.LITROS); totVal+=num(r.VALOR_TOTAL); });
   _maqAbKpis(totLit,totVal);
-  if(!rows.length){ cont.innerHTML='<div style="padding:30px;text-align:center;color:var(--text2)">Nenhum abastecimento'+((di||df||fMaq||fFl)?' no filtro.':'.')+'</div>'; return; }
+  if(!rows.length){ cont.innerHTML='<div style="padding:30px;text-align:center;color:var(--text2)">Nenhum abastecimento'+((di||df||fMaq||fFl||fPo)?' no filtro.':'.')+'</div>'; return; }
   var h='<table class="maq-table"><thead><tr><th>Data</th><th>Máquina</th><th>Floresta (auto)</th><th>Leitura</th><th>Litros</th><th>Vlr Unit.</th><th>Total</th><th>Operador</th><th style="text-align:center">Ações</th></tr></thead><tbody>';
   rows.forEach(function(r){
     var canEdit=admin||maqEhDono(r), acts='';
@@ -225,6 +236,7 @@ function _maqAbRelFiltrosTxt(F){
   if(F.di||F.df) fl.push('Período: '+(F.di?formatDateBR(F.di):'(início)')+' até '+(F.df?formatDateBR(F.df):'(hoje)'));
   if(F.fFl) fl.push('Floresta: '+F.fFl);
   if(F.fMaq) fl.push('Máquina: '+maqNome(F.fMaq));
+  if(F.fPo) fl.push('Local de abastecimento: '+F.fPo);
   return fl.join(' · ')||'Todos os períodos · todas as máquinas';
 }
 

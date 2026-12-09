@@ -16,6 +16,9 @@ const USE_CACHED = process.argv.includes('--cached');
 const DRY_RUN = process.argv.includes('--dry-run');
 
 // ---------- decisões de limpeza confirmadas com o usuário (2026-08-04) ----------
+// As chaves aqui sao os nomes COMO ESTAVAM NA PLANILHA antiga, que e a fonte deste script.
+// Nao renomear para COMBOIO - X: no Sheets legado eles continuam FLORESTA - X. Quem for
+// rodar isto de novo precisa aplicar a migration 0033 depois, para o nome casar com o banco.
 const TANQUE_DATA_INICIO_OVERRIDE = {
   'FLORESTA - FSTG': '2026-01-01',
   'FLORESTA - NOVO ACORDO': '2026-06-01',
