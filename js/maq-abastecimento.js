@@ -35,12 +35,18 @@ function _maqPopAbastSelects(){
   }
   var sf=document.getElementById('maqAbFiltroFloresta');
   if(sf && sf.options.length<=1){ _maqOrdAlfa(BASE.localCarga).forEach(function(fl){ var o=document.createElement('option'); o.textContent=fl; sf.appendChild(o); }); }
-  // Local de abastecimento: so os que aparecem nos lancamentos, nao os 40 locais cadastrados.
-  // A lista de locais mistura 7 comboios proprios com 33 postos de terceiros, e a maioria
-  // nunca abasteceu maquina — um select com tudo seria quase todo de opcao morta.
+  // Local de abastecimento. A lista NAO e o cadastro inteiro de locais (40 nomes, dos quais
+  // 33 sao postos de terceiros que quase nunca abasteceram maquina — daria um select quase
+  // todo de opcao morta). Sao duas fontes somadas:
+  //   1. os comboios proprios (DB.tanques), SEMPRE, mesmo sem nenhum lancamento. Um tanque
+  //      nosso nao pode sumir do filtro: ver "0 registros" e justamente a informacao de que
+  //      nada foi lancado ali (em 09/12/2026, DIANOPOLIS, PEDRA FURADA e REDENCAO tinham
+  //      compra de diesel e zero saida registrada).
+  //   2. os postos de fora que aparecem em algum lancamento.
   var sp=document.getElementById('maqAbFiltroPosto');
   if(sp && sp.options.length<=1){
     var usados={};
+    (DB.tanques||[]).forEach(function(t){ var v=String(t.LOCAL_ABASTECIMENTO||'').trim(); if(v) usados[v]=true; });
     DB.maqAbastecimento.forEach(function(r){ var v=String(r.TANQUE_POSTO||'').trim(); if(v) usados[v]=true; });
     _maqOrdAlfa(Object.keys(usados)).forEach(function(p){ var o=document.createElement('option'); o.textContent=p; sp.appendChild(o); });
   }
