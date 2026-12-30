@@ -86,14 +86,38 @@ function contratoStatus(pctEntregue,elapsedFrac){
   return {cor:'#ef4444', label:'Atrasado'};
 }
 
-function buildContratos(){ renderContratosCards(); }
+/* A aba tem duas visões: a de Metas, que já existia, e a de Fechamentos e
+   Pagamentos (js/fechamentos.js). A escolha não é lembrada de propósito: quem
+   abre Contratos quer ver primeiro o que falta entregar. */
+var _ctrVista='metas';
+function showContratoView(v){
+  _ctrVista=(v==='fechamentos')?'fechamentos':'metas';
+  var fech=_ctrVista==='fechamentos';
+  var m=document.getElementById('ctrViewMetas'); if(m) m.style.display=fech?'none':'';
+  var f=document.getElementById('ctrViewFech'); if(f) f.style.display=fech?'':'none';
+  var t1=document.getElementById('ctrTabBtnMetas'); if(t1) t1.classList.toggle('active',!fech);
+  var t2=document.getElementById('ctrTabBtnFech'); if(t2) t2.classList.toggle('active',fech);
+  var admin=maqIsAdmin();
+  var b1=document.getElementById('ctrAddBtn');     if(b1) b1.style.display=(!fech&&admin)?'inline-flex':'none';
+  var b2=document.getElementById('fcAddRegraBtn'); if(b2) b2.style.display=(fech&&admin)?'inline-flex':'none';
+  var b3=document.getElementById('fcPdfBtn');      if(b3) b3.style.display=fech?'inline-flex':'none';
+  // Só monta a visão de fechamentos quando ela aparece: gerar um ano de janelas
+  // para todos os locais custa, e quem só quer ver metas não deve pagar por isso.
+  if(fech && typeof buildFechamentos==='function') buildFechamentos();
+}
+
+function buildContratos(){
+  renderContratosCards();
+  showContratoView(_ctrVista);
+}
 
 function renderContratosCards(){
   var cont=document.getElementById('contratosCards');
   if(!cont) return;
   var admin=maqIsAdmin();
-  var addBtn=document.getElementById('ctrAddBtn');
-  if(addBtn) addBtn.style.display=admin?'inline-flex':'none';
+  // O botão de novo contrato só vale na visão de Metas; quem decide é
+  // showContratoView, senão ele reapareceria sobre a visão de Fechamentos a cada
+  // recarga de dados.
   var lista=DB.contratos.slice().sort(function(a,b){return String(a.NOME||'').localeCompare(String(b.NOME||''),'pt-BR',{sensitivity:'base'})});
   if(!lista.length){
     cont.innerHTML='<div style="padding:30px;text-align:center;color:var(--text2)">Nenhum contrato cadastrado'+(admin?'. Clique em "Novo Contrato".':'.')+'</div>';

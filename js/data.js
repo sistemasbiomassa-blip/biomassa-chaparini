@@ -75,12 +75,14 @@ function loadFromSheets(callback) {
     sbFetchAll('tanques'), sbFetchAll('tanque_entradas'), sbFetchAll('frequencia'), sbFetchAll('alertas'),
     sbFetchAll('garantia_caminhoes'), sbFetchAll('manut_programada_garantia'), sbFetchAll('manut_pneus_itens'),
     sbFetchAll('contratos'), sbFetchAll('nf_documentos'), sbFetchAll('nf_itens'),
+    sbFetchAll('regras_fechamento'), sbFetchAll('precos_descarga'), sbFetchAll('fechamentos'),
   ]).then(function(r){
     var cadastroR=r[0], manutRR=r[1], manutPR=r[2], locaisR=r[3], motoristasR=r[4], caminhoesR=r[5],
         classesR=r[6], profilesR=r[7], maquinasR=r[8], maqLocR=r[9], maqAbR=r[10], maqManR=r[11],
         tanquesR=r[12], tanqueEntR=r[13], freqR=r[14], alertasR=r[15],
         garantiaR=r[16], manutPGR=r[17], manutPneusR=r[18], contratosR=r[19],
-        nfDocR=r[20], nfItensR=r[21];
+        nfDocR=r[20], nfItensR=r[21],
+        regrasFechR=r[22], precosDescR=r[23], fechamentosR=r[24];
 
     DB.cadastro = cadastroR.map(function(x){ return {
       ID:x.id, MOTORISTA:x.motorista, DATA:x.data, 'SITUAÇÃO':x.situacao, ENTREGA:x.entrega, PLACA:x.placa,
@@ -210,6 +212,32 @@ function loadFromSheets(callback) {
       ID:x.id, NOME:x.nome, LOCAL_DESCARGA:x.local_descarga, PERIODICIDADE:x.periodicidade,
       QUANTIDADE_META:x.quantidade_meta, DIA_INICIO_SEMANA:x.dia_inicio_semana,
       DATA_INICIO:x.data_inicio, DATA_FIM:x.data_fim,
+      USUARIO:x.usuario_nome_legado, CRIADO_EM:x.criado_em
+    };});
+
+    // ---------- FECHAMENTO E PAGAMENTO (sub-aba de Contratos, migration 0034) ----------
+    // cortes vem como jsonb: o Postgres já devolve array pronto, mas linha antiga
+    // ou texto solto viraria string — por isso o parse defensivo.
+    DB.regrasFechamento = regrasFechR.map(function(x){
+      var cortes=x.cortes;
+      if(typeof cortes==='string'){ try{ cortes=JSON.parse(cortes); }catch(e){ cortes=null; } }
+      return {
+        ID:x.id, LOCAL_DESCARGA:x.local_descarga, VIGENTE_DE:x.vigente_de, CICLO:x.ciclo,
+        DIA_INICIO:x.dia_inicio, DIAS_DURACAO:x.dias_duracao, ANEXA_DIAS_SOLTOS:x.anexa_dias_soltos,
+        PAG_TIPO:x.pag_tipo, PAG_VALOR:x.pag_valor, CORTES:cortes,
+        USUARIO:x.usuario_nome_legado, CRIADO_EM:x.criado_em
+      };
+    });
+
+    DB.precosDescarga = precosDescR.map(function(x){ return {
+      ID:x.id, LOCAL_DESCARGA:x.local_descarga, VIGENTE_DE:x.vigente_de, PRECO:x.preco,
+      USUARIO:x.usuario_nome_legado, CRIADO_EM:x.criado_em
+    };});
+
+    DB.fechamentos = fechamentosR.map(function(x){ return {
+      ID:x.id, LOCAL_DESCARGA:x.local_descarga, DATA_INI:x.data_ini, DATA_FIM:x.data_fim,
+      DESCONTO:x.desconto, MOTIVO_DESCONTO:x.motivo_desconto,
+      DATA_PAGAMENTO:x.data_pagamento, VALOR_RECEBIDO:x.valor_recebido, OBSERVACAO:x.observacao,
       USUARIO:x.usuario_nome_legado, CRIADO_EM:x.criado_em
     };});
 
@@ -434,6 +462,26 @@ function _rotearAction(action, data) {
     case 'addContrato': return sb.from('contratos').insert(_comUsuarioAtual(_lowerKeys(data))).select().then(_unwrap);
     case 'updateContrato': return sb.from('contratos').update(_lowerKeys(data.row||{})).eq('id', data.id).select().then(_unwrap);
     case 'deleteContrato': return sb.from('contratos').delete().eq('id', data.id).then(_unwrap);
+
+    // ---------- FECHAMENTO E PAGAMENTO ----------
+    // regras_fechamento e precos_descarga têm unique (local_descarga, vigente_de);
+    // fechamentos tem unique (local_descarga, data_ini, data_fim). Por isso o
+    // preço e a baixa usam upsert: salvar de novo a mesma data é correção, não
+    // linha nova.
+    case 'addRegraFechamento': return sb.from('regras_fechamento').insert(_comUsuarioAtual(_lowerKeys(data))).select().then(_unwrap);
+    case 'updateRegraFechamento': return sb.from('regras_fechamento').update(_lowerKeys(data.row||{})).eq('id', data.id).select().then(_unwrap);
+    case 'deleteRegraFechamento': return sb.from('regras_fechamento').delete().eq('id', data.id).then(_unwrap);
+
+    case 'savePrecoDescarga': return sb.from('precos_descarga')
+      .upsert(_comUsuarioAtual(_lowerKeys(data)), { onConflict: 'local_descarga,vigente_de' }).select().then(_unwrap);
+    case 'deletePrecoDescarga': return sb.from('precos_descarga').delete().eq('id', data.id).then(_unwrap);
+
+    case 'saveFechamento': {
+      var _fRow=_comUsuarioAtual(_lowerKeys(data.row||{}));
+      if (data.id) return sb.from('fechamentos').update(_fRow).eq('id', data.id).select().then(_unwrap);
+      return sb.from('fechamentos').upsert(_fRow, { onConflict: 'local_descarga,data_ini,data_fim' }).select().then(_unwrap);
+    }
+    case 'deleteFechamento': return sb.from('fechamentos').delete().eq('id', data.id).then(_unwrap);
 
     // ---------- USUÁRIOS (gestão de contas via Edge Function, única peça com acesso à service_role) ----------
     case 'addUsuario':

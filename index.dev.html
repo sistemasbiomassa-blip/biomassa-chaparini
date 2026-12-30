@@ -135,6 +135,160 @@
   </div>
 </div>
 
+<!-- ===== MODAL REGRA DE FECHAMENTO ===== -->
+<div class="modal-overlay" id="fcRegraOverlay" onclick="if(event.target===this)fcFecharRegra()">
+  <div class="modal" style="max-width:640px">
+    <h2 id="fcRegraTitulo">Nova regra de local</h2>
+    <div class="fc-ajuda">
+      Você <b>não cadastra fechamento por fechamento</b>: cadastra uma vez como este cliente fecha, e o sistema
+      gera as janelas e os vencimentos sozinho, para trás e para a frente. São três respostas:
+      <b>1)</b> ele corta por dias do mês ou por dia da semana? <b>2)</b> qual é o período? <b>3)</b> quando vence?
+      A prévia lá embaixo mostra as datas que vão sair, conforme você preenche.
+      <br><br>
+      A regra vale <b>a partir da data que você informar</b>. Se um dia o cliente mudar a forma de fechar,
+      cadastre uma <b>regra nova com a data da mudança</b> — os fechamentos antigos continuam com a regra antiga.
+    </div>
+    <div class="fc-grid2">
+      <div class="fc-campo"><label>Local de descarga</label><select id="fcrLocal" onchange="fcTrocaUnidade()"></select></div>
+      <div class="fc-campo"><label>Vale a partir de</label><input type="date" id="fcrVig" onchange="fcPrevia()"><div class="fc-dica" id="fcrVigDica"></div></div>
+    </div>
+
+    <div class="fc-campo"><label>1º — como este cliente corta o período de fechamento</label>
+      <div class="fc-radio-row">
+        <label><input type="radio" name="fcrciclo" value="mensal_dias" onchange="fcTrocaCiclo()"><span class="fc-rb-txt"><b>Por dias do mês</b><span class="fc-mut">ex: do dia 1 ao 10</span></span></label>
+        <label><input type="radio" name="fcrciclo" value="semanal" onchange="fcTrocaCiclo()"><span class="fc-rb-txt"><b>Por dia da semana</b><span class="fc-mut">ex: quarta a terça</span></span></label>
+      </div>
+    </div>
+
+    <div id="fcrBlocoSemanal" style="display:none">
+      <div class="fc-mini-lbl">2º — o período de fechamento</div>
+      <div class="fc-grid2">
+        <div class="fc-campo"><label>Começa na</label>
+          <select id="fcrDiaIni" onchange="fcPrevia()">
+            <option value="0">Domingo</option><option value="1">Segunda-feira</option><option value="2">Terça-feira</option>
+            <option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option>
+            <option value="6">Sábado</option>
+          </select></div>
+        <div class="fc-campo"><label>Dura quantos dias</label>
+          <select id="fcrDur" onchange="fcPrevia()">
+            <option value="1">1 dia</option><option value="2">2 dias</option><option value="3">3 dias</option>
+            <option value="4">4 dias</option><option value="5">5 dias</option><option value="6">6 dias</option>
+            <option value="7">7 dias</option>
+          </select></div>
+      </div>
+      <div class="fc-campo"><label class="fc-chk"><input type="checkbox" id="fcrAnexa" checked onchange="fcPrevia()">
+        dia que sobra fora da janela entra no fechamento que acabou de fechar</label></div>
+      <div class="fc-mini-lbl">3º — o vencimento</div>
+      <div class="fc-campo">
+        <div class="fc-radio-row">
+          <label><input type="radio" name="fcrpag" value="dias_apos_fim" onchange="fcTrocaPag()"><span class="fc-rb-txt">tantos dias depois do fechamento</span></label>
+          <label><input type="radio" name="fcrpag" value="proximo_dia_semana" onchange="fcTrocaPag()"><span class="fc-rb-txt">no próximo dia da semana</span></label>
+        </div>
+        <div id="fcrPagDiasBox"><input type="number" id="fcrPagDias" min="0" max="120" style="width:120px;padding:8px 11px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Barlow',sans-serif" onchange="fcPrevia()" oninput="fcPrevia()"> <span class="fc-mut" style="font-size:12px">dias corridos</span></div>
+        <div id="fcrPagSemanaBox" style="display:none">
+          <select id="fcrPagSemana" onchange="fcPrevia()" style="width:auto;padding:8px 11px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Barlow',sans-serif">
+            <option value="0">Domingo</option><option value="1">Segunda-feira</option><option value="2">Terça-feira</option>
+            <option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option>
+            <option value="6">Sábado</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="fcrBlocoMensal">
+      <div class="fc-mini-lbl">2º e 3º — os cortes do mês e o vencimento de cada um</div>
+      <div class="fc-ajuda" style="margin-bottom:10px">
+        Cada linha é <b>um fechamento do mês</b>, com o seu próprio vencimento. Três linhas dão, por exemplo:
+        1 a 10 paga dia 20 do mesmo mês, 11 a 20 paga dia 30 do mesmo mês, e 21 até o fim do mês paga dia 10 do
+        mês seguinte.
+        <br><br>
+        <b>Mês de 28, 30 ou 31 dias:</b> você cadastra uma vez só. Na última linha escolha <b>"fim do mês"</b> em
+        "até o dia" — é a primeira opção da lista. Ela vira 28 em fevereiro, 30 em abril e 31 em março, sozinha.
+        Se fixar um número ali, os dias depois dele ficam de fora de qualquer fechamento.
+      </div>
+      <div id="fcrCortes"></div>
+      <button class="btn btn-secondary btn-sm" onclick="fcAddCorte()">➕ adicionar corte</button>
+    </div>
+
+    <div class="fc-mini-lbl">4º — preço por <span id="fcrLblUni">TON</span> (R$)</div>
+    <div class="fc-campo">
+      <input type="text" inputmode="decimal" id="fcrPreco" placeholder="0,00" style="width:180px">
+      <div class="fc-mut" style="font-size:11.5px;line-height:1.5;margin-top:5px" id="fcrPrecoAjuda"></div>
+    </div>
+
+    <div class="fc-previa" id="fcrPrevia"></div>
+
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
+      <button class="btn-secondary" onclick="fcFecharRegra()">Cancelar</button>
+      <button class="btn btn-primary" id="fcrSalvarBtn" onclick="fcSalvarRegra()">💾 Salvar regra</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL PREÇOS DO LOCAL ===== -->
+<div class="modal-overlay" id="fcPrecoOverlay" onclick="if(event.target===this)fcFecharPreco()">
+  <div class="modal" style="max-width:520px">
+    <h2 id="fcPrecoTitulo">Preços do local</h2>
+    <div class="fc-ajuda">
+      Nunca edite um preço antigo para "atualizar": cadastre um <b>preço novo com a data em que ele passou a
+      valer</b>. Assim os fechamentos antigos continuam com o valor da época. Cada fechamento usa o preço
+      vigente na sua <b>data de fechamento</b>.
+    </div>
+    <div id="fcPrecoLista"></div>
+    <div class="fc-mini-lbl" style="margin-top:14px">Adicionar preço</div>
+    <div class="fc-grid2">
+      <div class="fc-campo"><label>Vale a partir de</label><input type="date" id="fcpVig"></div>
+      <div class="fc-campo"><label>Preço por unidade (R$)</label><input type="text" inputmode="decimal" id="fcpValor" placeholder="0,00"></div>
+    </div>
+    <div id="fcpAviso"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
+      <button class="btn-secondary" onclick="fcFecharPreco()">Fechar</button>
+      <button class="btn btn-primary" id="fcpSalvarBtn" onclick="fcSalvarPreco()">➕ Adicionar preço</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL DESCONTO E PAGAMENTO ===== -->
+<div class="modal-overlay" id="fcPagoOverlay" onclick="if(event.target===this)fcFecharPago()">
+  <div class="modal" style="max-width:540px">
+    <h2>💰 Desconto e pagamento</h2>
+    <div class="fc-ajuda" id="fcPagoResumo"></div>
+    <div class="fc-ajuda" style="background:transparent;border:1px dashed var(--border)">
+      Os dois blocos são <b>independentes</b>. Se o cliente avisou o desconto mas ainda não pagou, preencha só o
+      desconto e salve: o fechamento continua a vencer, já com o valor abatido.
+    </div>
+
+    <div class="fc-mini-lbl">Desconto do cliente</div>
+    <div class="fc-grid2">
+      <div class="fc-campo"><label>Desconto (R$)</label>
+        <input type="text" inputmode="decimal" id="fcgDesconto" placeholder="0,00"></div>
+      <div class="fc-campo"><label>Motivo</label>
+        <select id="fcgMotivo" onchange="fcCalcDif()">
+          <option value="umidade">Desconto de umidade</option>
+          <option value="peso">Diferença de peso no romaneio</option>
+          <option value="outro">Outro motivo</option>
+        </select></div>
+    </div>
+
+    <div class="fc-mini-lbl">Pagamento</div>
+    <div class="fc-grid2">
+      <div class="fc-campo"><label>Recebido em</label><input type="date" id="fcgData" onchange="fcCalcDif()"></div>
+      <div class="fc-campo"><label>Valor recebido (R$)</label>
+        <input type="text" inputmode="decimal" id="fcgValor" placeholder="0,00"></div>
+    </div>
+
+    <div class="fc-campo"><label>Observação</label><input type="text" id="fcgObs" placeholder="ex: umidade acima do limite na nota"></div>
+    <div id="fcgDiferenca"></div>
+
+    <div style="display:flex;gap:10px;justify-content:space-between;margin-top:18px;flex-wrap:wrap">
+      <button class="btn-danger" id="fcgDesfazer" onclick="fcDesfazerPago()" style="display:none">↺ Apagar lançamento</button>
+      <span style="flex:1"></span>
+      <button class="btn-secondary" onclick="fcFecharPago()">Cancelar</button>
+      <button class="btn btn-primary" id="fcgSalvarBtn" onclick="fcSalvarPago()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== MODAL EXCLUIR CONTRATO ===== -->
 <div class="modal-overlay" id="contratoDelOverlay" onclick="if(event.target===this)closeContratoDelete()">
   <div class="modal" style="max-width:420px">
@@ -1064,9 +1218,84 @@
       <div class="page" id="pageContratos">
         <div class="page-header">
           <h1 class="page-title">📑 Contratos</h1>
-          <button class="btn btn-primary btn-sm" id="ctrAddBtn" onclick="openContratoModal()" style="display:none">➕ Novo Contrato</button>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-secondary btn-sm" id="fcPdfBtn" onclick="fcGerarPDF()" style="display:none">🖨️ Relatório em PDF</button>
+            <button class="btn btn-primary btn-sm" id="fcAddRegraBtn" onclick="fcAbrirRegra()" style="display:none">➕ Nova regra de local</button>
+            <button class="btn btn-primary btn-sm" id="ctrAddBtn" onclick="openContratoModal()" style="display:none">➕ Novo Contrato</button>
+          </div>
         </div>
-        <div id="contratosCards"></div>
+
+        <div class="view-tabs">
+          <button class="view-tab active" id="ctrTabBtnMetas" onclick="showContratoView('metas')">📊 Metas<small>quanto falta entregar</small></button>
+          <button class="view-tab" id="ctrTabBtnFech" onclick="showContratoView('fechamentos')">💰 Fechamentos<small>quanto tenho a receber</small></button>
+        </div>
+
+        <!-- visao METAS (a que ja existia) -->
+        <div id="ctrViewMetas">
+          <div id="contratosCards"></div>
+        </div>
+
+        <!-- visao FECHAMENTOS E PAGAMENTOS -->
+        <div id="ctrViewFech" style="display:none">
+          <div class="fc-vazio" id="fcSemRegra" style="display:none">
+            Nenhuma regra de fechamento cadastrada ainda.<br>
+            Clique em <b>➕ Nova regra de local</b> para dizer como cada cliente corta o período de entrega e quando paga.
+          </div>
+
+          <div class="kpi-row" id="fcKpis"></div>
+
+          <div class="filters">
+            <select class="filter-select" id="fcLocal" onchange="fcRender()"></select>
+            <input type="date" class="filter-select" id="fcDe" onchange="fcRender()" title="Vencimento de">
+            <input type="date" class="filter-select" id="fcAte" onchange="fcRender()" title="Vencimento até">
+            <select class="filter-select" id="fcStatus" onchange="fcRender()">
+              <option value="">Todos os status</option>
+              <option value="atrasado">Atrasado</option>
+              <option value="vencer">A vencer</option>
+              <option value="pago">Pago</option>
+            </select>
+          </div>
+
+          <div class="fc-aviso" id="fcAviso"></div>
+
+          <div class="fc-painel">
+            <div class="fc-painel-head"><h3>Fechamentos</h3><span class="fc-badge" id="fcBadge"></span></div>
+            <div class="fc-rolo alta" id="fcTabela"></div>
+          </div>
+
+          <div class="fc-painel">
+            <div class="fc-painel-head"><h3>Quem paga bem e quem paga mal</h3>
+              <span class="fc-badge">do pior para o melhor pagador</span></div>
+            <div class="fc-rolo" id="fcPagador"></div>
+          </div>
+
+          <div class="fc-chart-grid">
+            <div class="fc-chart-card">
+              <div class="fc-chart-tit"><h4>🥧 Comparativo entre locais</h4><span class="fc-badge" id="fcBadgeConc"></span></div>
+              <div class="fc-chart-pergunta">Quanto do faturamento vem de cada cliente. Fatia grande demais num só é risco.</div>
+              <div class="fc-chart-box" id="fcBoxConc"><canvas id="fcCanvasConc"></canvas></div>
+            </div>
+            <div class="fc-chart-card">
+              <div class="fc-chart-tit"><h4>📊 Faturado × Recebido — quanto se perde no desconto</h4><span class="fc-badge" id="fcBadgeEvol"></span></div>
+              <div class="fc-chart-pergunta">
+                Volume entregue × preço contra o que o cliente de fato pagou: a diferença é o desconto.
+                <b>Só fechamentos já pagos</b> — senão o que ainda nem venceu apareceria como perda.
+              </div>
+              <div class="fc-chart-box" id="fcBoxEvol"><canvas id="fcCanvasEvol"></canvas></div>
+            </div>
+          </div>
+
+          <div class="page-header" style="margin-top:22px">
+            <h1 class="page-title" style="font-size:20px">⚙️ Regras e preços por local</h1>
+          </div>
+          <div class="fc-regra-grid" id="fcRegraCards"></div>
+
+          <div class="fc-painel" style="margin-top:16px">
+            <div class="fc-painel-head"><h3>Feriados nacionais considerados</h3>
+              <span class="fc-badge" id="fcAnoFer"></span></div>
+            <div class="fc-feriados" id="fcFeriados"></div>
+          </div>
+        </div>
       </div>
 
       <!-- HISTORICO PAGE (admin only) -->
@@ -1403,5 +1632,7 @@
 <script src="js/comboio.js"></script>
 <script src="js/alertas.js"></script>
 <script src="js/contratos.js"></script>
+<script src="js/fechamentos.js"></script>
+<script src="js/fechamentos-pdf.js"></script>
 </body>
 </html>

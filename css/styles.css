@@ -691,3 +691,113 @@ table.ger-tab .num{font-family:'JetBrains Mono',monospace;font-variant-numeric:t
   .ger-kpi-val{font-size:25px}
   .ger-rolo{margin:0 -14px;padding:0 14px}
 }
+
+/* ============================================================
+   FECHAMENTOS E PAGAMENTOS (sub-aba de Contratos)
+   Prefixo fc- em tudo: o build junta todos os css/ num arquivo só e nome
+   genérico aqui (.num, .st, .act) atropelaria outra aba.
+   ============================================================ */
+.fc-mut{color:var(--text2)}
+.fc-num{text-align:right;font-family:'JetBrains Mono',monospace;font-size:12px;font-variant-numeric:tabular-nums}
+.fc-badge{font-size:10.5px;color:var(--text2);background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:3px 10px;white-space:nowrap}
+.fc-act{cursor:pointer;opacity:.75;transition:.15s;font-size:14px}
+.fc-act:hover{opacity:1}
+
+.fc-aviso{display:block;width:fit-content;max-width:100%;line-height:1.5;white-space:normal;margin-bottom:14px;
+  font-size:11.5px;color:var(--text2);background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:7px 14px}
+.fc-vazio{background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius);padding:30px;text-align:center;
+  color:var(--text2);font-size:13px;line-height:1.7;margin-bottom:16px}
+
+.fc-painel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;overflow:hidden}
+.fc-painel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.fc-painel-head h3{font-size:15px;font-weight:600}
+.fc-rolo{overflow-x:auto}
+/* teto de altura: centenas de linhas empurrariam os gráficos para fora do alcance */
+.fc-rolo.alta{max-height:540px;overflow-y:auto}
+table.fc-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+table.fc-tbl th{text-align:left;padding:9px 12px;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);
+  background:var(--surface2);white-space:nowrap;font-weight:600;position:sticky;top:0;z-index:1}
+table.fc-tbl th.fc-num{text-align:right}
+table.fc-tbl td{padding:9px 12px;border-top:1px solid var(--border);white-space:nowrap}
+table.fc-tbl tbody tr.fc-row{cursor:pointer}
+table.fc-tbl tbody tr.fc-row:hover{background:var(--surface2)}
+.fc-seta{display:inline-block;transition:transform .15s;color:var(--text2);font-size:11px}
+tr.fc-det td{white-space:normal;font-size:12px;color:var(--text2);line-height:1.7;background:var(--surface2);padding:12px 16px}
+tr.fc-det b{color:var(--text)}
+table.fc-sub{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:4px}
+table.fc-sub th{text-align:left;padding:4px 8px;font-size:10px;text-transform:uppercase;color:var(--text2);border-bottom:1px solid var(--border);position:static}
+table.fc-sub td{padding:4px 8px;border-bottom:1px solid var(--border)}
+table.fc-sub .fc-num{text-align:right}
+
+.fc-st{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;border-radius:20px;padding:3px 9px;white-space:nowrap}
+.fc-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+.fc-st.pago{background:rgba(46,160,67,.12);color:var(--green)}
+.fc-st.atrasado{background:rgba(248,81,73,.12);color:var(--red)}
+.fc-st.vencer{background:rgba(0,180,216,.12);color:var(--accent)}
+
+/* Os dois gráficos lado a lado: a rosca é quadrada e cabe estreita, as barras
+   por mês precisam de largura. minmax(0,...) e não só 1fr porque sem ele o
+   canvas do Chart.js define o piso da coluna e a grade estoura. */
+.fc-chart-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:12px;margin-bottom:16px}
+@media (max-width:1040px){ .fc-chart-grid{grid-template-columns:minmax(0,1fr)} }
+.fc-chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px 10px;
+  display:flex;flex-direction:column}
+.fc-chart-tit{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:2px;flex-wrap:wrap}
+.fc-chart-tit h4{font-size:14px;font-weight:600}
+.fc-chart-pergunta{font-size:11.5px;color:var(--text2);margin-bottom:10px;line-height:1.5}
+.fc-chart-box{flex:1 1 0;min-height:240px;position:relative}
+.fc-chart-vazio{height:100%;min-height:230px;display:flex;align-items:center;justify-content:center;text-align:center;
+  color:var(--text2);font-size:12.5px;padding:0 20px;line-height:1.6}
+
+.fc-regra-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px}
+.fc-regra-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;position:relative}
+.fc-regra-nome{font-weight:700;font-size:14px;margin-bottom:4px;padding-right:80px}
+.fc-regra-desc{font-size:12.5px;color:var(--text2);line-height:1.6;margin-bottom:10px}
+.fc-regra-acoes{position:absolute;top:12px;right:14px;display:flex;gap:8px}
+.fc-mini-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--text2);margin:8px 0 2px}
+.fc-preco-linha{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:4px 0;border-top:1px dashed var(--border)}
+
+.fc-feriados{columns:3;column-gap:20px;font-size:12px;line-height:1.9;padding:14px 16px}
+@media (max-width:760px){ .fc-feriados{columns:1} }
+
+/* ---- modais do módulo ---- */
+.fc-ajuda{font-size:11.5px;color:var(--text2);line-height:1.6;background:var(--surface2);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.fc-ajuda b{color:var(--text)}
+.fc-campo{margin-bottom:12px}
+.fc-campo label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);margin-bottom:5px}
+.fc-campo input,.fc-campo select,.fc-campo textarea{width:100%;padding:8px 11px;background:var(--bg);border:1px solid var(--border);
+  border-radius:8px;color:var(--text);font-size:13px;font-family:'Barlow',sans-serif}
+.fc-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){ .fc-grid2{grid-template-columns:1fr} }
+.fc-radio-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+/* O texto da opção vai num bloco só: com <b> e a dica soltos dentro do label
+   flex, cada um virava uma coluna e as palavras quebravam uma embaixo da outra. */
+.fc-radio-row label{display:inline-flex;align-items:flex-start;gap:7px;font-size:12.5px;cursor:pointer;
+  text-transform:none;letter-spacing:0;color:var(--text);margin-bottom:0;line-height:1.45}
+.fc-radio-row input{accent-color:var(--accent);margin-top:2px}
+.fc-rb-txt{display:block}
+.fc-rb-txt .fc-mut{display:block;font-size:11.5px}
+.fc-chk{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--text2);cursor:pointer;line-height:1.45}
+.fc-chk input{accent-color:var(--accent);width:auto}
+.fc-corte-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px}
+.fc-corte-row .fc-campo{margin:0}
+
+/* Prévia ao vivo da regra: a pergunta "como cadastro isso?" se responde melhor
+   mostrando as datas que a regra vai gerar do que explicando os campos. */
+.fc-previa{border:1px solid var(--accent);border-radius:8px;padding:10px 12px;margin:12px 0 4px;background:var(--surface2)}
+.fc-previa-tit{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);margin-bottom:6px;font-weight:600}
+.fc-previa-frase{font-size:12.5px;line-height:1.6;margin-bottom:8px}
+table.fc-previa-tbl{width:100%;border-collapse:collapse;font-size:12px}
+table.fc-previa-tbl th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);padding:3px 6px 3px 0;font-weight:600}
+table.fc-previa-tbl td{padding:3px 6px 3px 0;border-top:1px solid var(--border);white-space:nowrap}
+.fc-previa-nota{font-size:11px;color:var(--text2);margin-top:7px;line-height:1.5}
+.fc-previa-erro{font-size:12px;color:var(--yellow);line-height:1.6;background:rgba(210,153,34,.08);border:1px solid rgba(210,153,34,.3);
+  border-radius:7px;padding:8px 10px;margin-top:7px}
+.fc-previa-ok{font-size:12px;color:var(--green);line-height:1.6;background:rgba(46,160,67,.1);border:1px solid rgba(46,160,67,.3);
+  border-radius:7px;padding:8px 10px;margin-top:7px}
+/* Dica curta sob um campo do modal: explica consequencia, nao repete o label. */
+.fc-dica{font-size:11.5px;color:var(--text2);margin-top:4px;line-height:1.35}
+.fc-dica b{color:var(--text1)}
+/* Ações de UMA versão da regra, na linha dela (a .fc-regra-acoes é do card). */
+.fc-versao-acoes{margin-left:6px;white-space:nowrap}
+.fc-versao-acoes .fc-act{font-size:12px;position:static}

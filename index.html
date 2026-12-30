@@ -706,6 +706,116 @@ table.ger-tab .num{font-family:'JetBrains Mono',monospace;font-variant-numeric:t
   .ger-kpi-val{font-size:25px}
   .ger-rolo{margin:0 -14px;padding:0 14px}
 }
+
+/* ============================================================
+   FECHAMENTOS E PAGAMENTOS (sub-aba de Contratos)
+   Prefixo fc- em tudo: o build junta todos os css/ num arquivo só e nome
+   genérico aqui (.num, .st, .act) atropelaria outra aba.
+   ============================================================ */
+.fc-mut{color:var(--text2)}
+.fc-num{text-align:right;font-family:'JetBrains Mono',monospace;font-size:12px;font-variant-numeric:tabular-nums}
+.fc-badge{font-size:10.5px;color:var(--text2);background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:3px 10px;white-space:nowrap}
+.fc-act{cursor:pointer;opacity:.75;transition:.15s;font-size:14px}
+.fc-act:hover{opacity:1}
+
+.fc-aviso{display:block;width:fit-content;max-width:100%;line-height:1.5;white-space:normal;margin-bottom:14px;
+  font-size:11.5px;color:var(--text2);background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:7px 14px}
+.fc-vazio{background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius);padding:30px;text-align:center;
+  color:var(--text2);font-size:13px;line-height:1.7;margin-bottom:16px}
+
+.fc-painel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;overflow:hidden}
+.fc-painel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.fc-painel-head h3{font-size:15px;font-weight:600}
+.fc-rolo{overflow-x:auto}
+/* teto de altura: centenas de linhas empurrariam os gráficos para fora do alcance */
+.fc-rolo.alta{max-height:540px;overflow-y:auto}
+table.fc-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+table.fc-tbl th{text-align:left;padding:9px 12px;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);
+  background:var(--surface2);white-space:nowrap;font-weight:600;position:sticky;top:0;z-index:1}
+table.fc-tbl th.fc-num{text-align:right}
+table.fc-tbl td{padding:9px 12px;border-top:1px solid var(--border);white-space:nowrap}
+table.fc-tbl tbody tr.fc-row{cursor:pointer}
+table.fc-tbl tbody tr.fc-row:hover{background:var(--surface2)}
+.fc-seta{display:inline-block;transition:transform .15s;color:var(--text2);font-size:11px}
+tr.fc-det td{white-space:normal;font-size:12px;color:var(--text2);line-height:1.7;background:var(--surface2);padding:12px 16px}
+tr.fc-det b{color:var(--text)}
+table.fc-sub{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:4px}
+table.fc-sub th{text-align:left;padding:4px 8px;font-size:10px;text-transform:uppercase;color:var(--text2);border-bottom:1px solid var(--border);position:static}
+table.fc-sub td{padding:4px 8px;border-bottom:1px solid var(--border)}
+table.fc-sub .fc-num{text-align:right}
+
+.fc-st{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;border-radius:20px;padding:3px 9px;white-space:nowrap}
+.fc-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+.fc-st.pago{background:rgba(46,160,67,.12);color:var(--green)}
+.fc-st.atrasado{background:rgba(248,81,73,.12);color:var(--red)}
+.fc-st.vencer{background:rgba(0,180,216,.12);color:var(--accent)}
+
+/* Os dois gráficos lado a lado: a rosca é quadrada e cabe estreita, as barras
+   por mês precisam de largura. minmax(0,...) e não só 1fr porque sem ele o
+   canvas do Chart.js define o piso da coluna e a grade estoura. */
+.fc-chart-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:12px;margin-bottom:16px}
+@media (max-width:1040px){ .fc-chart-grid{grid-template-columns:minmax(0,1fr)} }
+.fc-chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px 10px;
+  display:flex;flex-direction:column}
+.fc-chart-tit{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:2px;flex-wrap:wrap}
+.fc-chart-tit h4{font-size:14px;font-weight:600}
+.fc-chart-pergunta{font-size:11.5px;color:var(--text2);margin-bottom:10px;line-height:1.5}
+.fc-chart-box{flex:1 1 0;min-height:240px;position:relative}
+.fc-chart-vazio{height:100%;min-height:230px;display:flex;align-items:center;justify-content:center;text-align:center;
+  color:var(--text2);font-size:12.5px;padding:0 20px;line-height:1.6}
+
+.fc-regra-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px}
+.fc-regra-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;position:relative}
+.fc-regra-nome{font-weight:700;font-size:14px;margin-bottom:4px;padding-right:80px}
+.fc-regra-desc{font-size:12.5px;color:var(--text2);line-height:1.6;margin-bottom:10px}
+.fc-regra-acoes{position:absolute;top:12px;right:14px;display:flex;gap:8px}
+.fc-mini-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--text2);margin:8px 0 2px}
+.fc-preco-linha{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:4px 0;border-top:1px dashed var(--border)}
+
+.fc-feriados{columns:3;column-gap:20px;font-size:12px;line-height:1.9;padding:14px 16px}
+@media (max-width:760px){ .fc-feriados{columns:1} }
+
+/* ---- modais do módulo ---- */
+.fc-ajuda{font-size:11.5px;color:var(--text2);line-height:1.6;background:var(--surface2);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.fc-ajuda b{color:var(--text)}
+.fc-campo{margin-bottom:12px}
+.fc-campo label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);margin-bottom:5px}
+.fc-campo input,.fc-campo select,.fc-campo textarea{width:100%;padding:8px 11px;background:var(--bg);border:1px solid var(--border);
+  border-radius:8px;color:var(--text);font-size:13px;font-family:'Barlow',sans-serif}
+.fc-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){ .fc-grid2{grid-template-columns:1fr} }
+.fc-radio-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+/* O texto da opção vai num bloco só: com <b> e a dica soltos dentro do label
+   flex, cada um virava uma coluna e as palavras quebravam uma embaixo da outra. */
+.fc-radio-row label{display:inline-flex;align-items:flex-start;gap:7px;font-size:12.5px;cursor:pointer;
+  text-transform:none;letter-spacing:0;color:var(--text);margin-bottom:0;line-height:1.45}
+.fc-radio-row input{accent-color:var(--accent);margin-top:2px}
+.fc-rb-txt{display:block}
+.fc-rb-txt .fc-mut{display:block;font-size:11.5px}
+.fc-chk{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--text2);cursor:pointer;line-height:1.45}
+.fc-chk input{accent-color:var(--accent);width:auto}
+.fc-corte-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px}
+.fc-corte-row .fc-campo{margin:0}
+
+/* Prévia ao vivo da regra: a pergunta "como cadastro isso?" se responde melhor
+   mostrando as datas que a regra vai gerar do que explicando os campos. */
+.fc-previa{border:1px solid var(--accent);border-radius:8px;padding:10px 12px;margin:12px 0 4px;background:var(--surface2)}
+.fc-previa-tit{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);margin-bottom:6px;font-weight:600}
+.fc-previa-frase{font-size:12.5px;line-height:1.6;margin-bottom:8px}
+table.fc-previa-tbl{width:100%;border-collapse:collapse;font-size:12px}
+table.fc-previa-tbl th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);padding:3px 6px 3px 0;font-weight:600}
+table.fc-previa-tbl td{padding:3px 6px 3px 0;border-top:1px solid var(--border);white-space:nowrap}
+.fc-previa-nota{font-size:11px;color:var(--text2);margin-top:7px;line-height:1.5}
+.fc-previa-erro{font-size:12px;color:var(--yellow);line-height:1.6;background:rgba(210,153,34,.08);border:1px solid rgba(210,153,34,.3);
+  border-radius:7px;padding:8px 10px;margin-top:7px}
+.fc-previa-ok{font-size:12px;color:var(--green);line-height:1.6;background:rgba(46,160,67,.1);border:1px solid rgba(46,160,67,.3);
+  border-radius:7px;padding:8px 10px;margin-top:7px}
+/* Dica curta sob um campo do modal: explica consequencia, nao repete o label. */
+.fc-dica{font-size:11.5px;color:var(--text2);margin-top:4px;line-height:1.35}
+.fc-dica b{color:var(--text1)}
+/* Ações de UMA versão da regra, na linha dela (a .fc-regra-acoes é do card). */
+.fc-versao-acoes{margin-left:6px;white-space:nowrap}
+.fc-versao-acoes .fc-act{font-size:12px;position:static}
 </style>
 </head>
 <body>
@@ -825,6 +935,160 @@ table.ger-tab .num{font-family:'JetBrains Mono',monospace;font-variant-numeric:t
     <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
       <button class="btn-secondary" onclick="closeContratoModal()">Cancelar</button>
       <button class="btn btn-primary" id="ctrSalvarBtn" onclick="salvarContrato()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL REGRA DE FECHAMENTO ===== -->
+<div class="modal-overlay" id="fcRegraOverlay" onclick="if(event.target===this)fcFecharRegra()">
+  <div class="modal" style="max-width:640px">
+    <h2 id="fcRegraTitulo">Nova regra de local</h2>
+    <div class="fc-ajuda">
+      Você <b>não cadastra fechamento por fechamento</b>: cadastra uma vez como este cliente fecha, e o sistema
+      gera as janelas e os vencimentos sozinho, para trás e para a frente. São três respostas:
+      <b>1)</b> ele corta por dias do mês ou por dia da semana? <b>2)</b> qual é o período? <b>3)</b> quando vence?
+      A prévia lá embaixo mostra as datas que vão sair, conforme você preenche.
+      <br><br>
+      A regra vale <b>a partir da data que você informar</b>. Se um dia o cliente mudar a forma de fechar,
+      cadastre uma <b>regra nova com a data da mudança</b> — os fechamentos antigos continuam com a regra antiga.
+    </div>
+    <div class="fc-grid2">
+      <div class="fc-campo"><label>Local de descarga</label><select id="fcrLocal" onchange="fcTrocaUnidade()"></select></div>
+      <div class="fc-campo"><label>Vale a partir de</label><input type="date" id="fcrVig" onchange="fcPrevia()"><div class="fc-dica" id="fcrVigDica"></div></div>
+    </div>
+
+    <div class="fc-campo"><label>1º — como este cliente corta o período de fechamento</label>
+      <div class="fc-radio-row">
+        <label><input type="radio" name="fcrciclo" value="mensal_dias" onchange="fcTrocaCiclo()"><span class="fc-rb-txt"><b>Por dias do mês</b><span class="fc-mut">ex: do dia 1 ao 10</span></span></label>
+        <label><input type="radio" name="fcrciclo" value="semanal" onchange="fcTrocaCiclo()"><span class="fc-rb-txt"><b>Por dia da semana</b><span class="fc-mut">ex: quarta a terça</span></span></label>
+      </div>
+    </div>
+
+    <div id="fcrBlocoSemanal" style="display:none">
+      <div class="fc-mini-lbl">2º — o período de fechamento</div>
+      <div class="fc-grid2">
+        <div class="fc-campo"><label>Começa na</label>
+          <select id="fcrDiaIni" onchange="fcPrevia()">
+            <option value="0">Domingo</option><option value="1">Segunda-feira</option><option value="2">Terça-feira</option>
+            <option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option>
+            <option value="6">Sábado</option>
+          </select></div>
+        <div class="fc-campo"><label>Dura quantos dias</label>
+          <select id="fcrDur" onchange="fcPrevia()">
+            <option value="1">1 dia</option><option value="2">2 dias</option><option value="3">3 dias</option>
+            <option value="4">4 dias</option><option value="5">5 dias</option><option value="6">6 dias</option>
+            <option value="7">7 dias</option>
+          </select></div>
+      </div>
+      <div class="fc-campo"><label class="fc-chk"><input type="checkbox" id="fcrAnexa" checked onchange="fcPrevia()">
+        dia que sobra fora da janela entra no fechamento que acabou de fechar</label></div>
+      <div class="fc-mini-lbl">3º — o vencimento</div>
+      <div class="fc-campo">
+        <div class="fc-radio-row">
+          <label><input type="radio" name="fcrpag" value="dias_apos_fim" onchange="fcTrocaPag()"><span class="fc-rb-txt">tantos dias depois do fechamento</span></label>
+          <label><input type="radio" name="fcrpag" value="proximo_dia_semana" onchange="fcTrocaPag()"><span class="fc-rb-txt">no próximo dia da semana</span></label>
+        </div>
+        <div id="fcrPagDiasBox"><input type="number" id="fcrPagDias" min="0" max="120" style="width:120px;padding:8px 11px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Barlow',sans-serif" onchange="fcPrevia()" oninput="fcPrevia()"> <span class="fc-mut" style="font-size:12px">dias corridos</span></div>
+        <div id="fcrPagSemanaBox" style="display:none">
+          <select id="fcrPagSemana" onchange="fcPrevia()" style="width:auto;padding:8px 11px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Barlow',sans-serif">
+            <option value="0">Domingo</option><option value="1">Segunda-feira</option><option value="2">Terça-feira</option>
+            <option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option>
+            <option value="6">Sábado</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="fcrBlocoMensal">
+      <div class="fc-mini-lbl">2º e 3º — os cortes do mês e o vencimento de cada um</div>
+      <div class="fc-ajuda" style="margin-bottom:10px">
+        Cada linha é <b>um fechamento do mês</b>, com o seu próprio vencimento. Três linhas dão, por exemplo:
+        1 a 10 paga dia 20 do mesmo mês, 11 a 20 paga dia 30 do mesmo mês, e 21 até o fim do mês paga dia 10 do
+        mês seguinte.
+        <br><br>
+        <b>Mês de 28, 30 ou 31 dias:</b> você cadastra uma vez só. Na última linha escolha <b>"fim do mês"</b> em
+        "até o dia" — é a primeira opção da lista. Ela vira 28 em fevereiro, 30 em abril e 31 em março, sozinha.
+        Se fixar um número ali, os dias depois dele ficam de fora de qualquer fechamento.
+      </div>
+      <div id="fcrCortes"></div>
+      <button class="btn btn-secondary btn-sm" onclick="fcAddCorte()">➕ adicionar corte</button>
+    </div>
+
+    <div class="fc-mini-lbl">4º — preço por <span id="fcrLblUni">TON</span> (R$)</div>
+    <div class="fc-campo">
+      <input type="text" inputmode="decimal" id="fcrPreco" placeholder="0,00" style="width:180px">
+      <div class="fc-mut" style="font-size:11.5px;line-height:1.5;margin-top:5px" id="fcrPrecoAjuda"></div>
+    </div>
+
+    <div class="fc-previa" id="fcrPrevia"></div>
+
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
+      <button class="btn-secondary" onclick="fcFecharRegra()">Cancelar</button>
+      <button class="btn btn-primary" id="fcrSalvarBtn" onclick="fcSalvarRegra()">💾 Salvar regra</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL PREÇOS DO LOCAL ===== -->
+<div class="modal-overlay" id="fcPrecoOverlay" onclick="if(event.target===this)fcFecharPreco()">
+  <div class="modal" style="max-width:520px">
+    <h2 id="fcPrecoTitulo">Preços do local</h2>
+    <div class="fc-ajuda">
+      Nunca edite um preço antigo para "atualizar": cadastre um <b>preço novo com a data em que ele passou a
+      valer</b>. Assim os fechamentos antigos continuam com o valor da época. Cada fechamento usa o preço
+      vigente na sua <b>data de fechamento</b>.
+    </div>
+    <div id="fcPrecoLista"></div>
+    <div class="fc-mini-lbl" style="margin-top:14px">Adicionar preço</div>
+    <div class="fc-grid2">
+      <div class="fc-campo"><label>Vale a partir de</label><input type="date" id="fcpVig"></div>
+      <div class="fc-campo"><label>Preço por unidade (R$)</label><input type="text" inputmode="decimal" id="fcpValor" placeholder="0,00"></div>
+    </div>
+    <div id="fcpAviso"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
+      <button class="btn-secondary" onclick="fcFecharPreco()">Fechar</button>
+      <button class="btn btn-primary" id="fcpSalvarBtn" onclick="fcSalvarPreco()">➕ Adicionar preço</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL DESCONTO E PAGAMENTO ===== -->
+<div class="modal-overlay" id="fcPagoOverlay" onclick="if(event.target===this)fcFecharPago()">
+  <div class="modal" style="max-width:540px">
+    <h2>💰 Desconto e pagamento</h2>
+    <div class="fc-ajuda" id="fcPagoResumo"></div>
+    <div class="fc-ajuda" style="background:transparent;border:1px dashed var(--border)">
+      Os dois blocos são <b>independentes</b>. Se o cliente avisou o desconto mas ainda não pagou, preencha só o
+      desconto e salve: o fechamento continua a vencer, já com o valor abatido.
+    </div>
+
+    <div class="fc-mini-lbl">Desconto do cliente</div>
+    <div class="fc-grid2">
+      <div class="fc-campo"><label>Desconto (R$)</label>
+        <input type="text" inputmode="decimal" id="fcgDesconto" placeholder="0,00"></div>
+      <div class="fc-campo"><label>Motivo</label>
+        <select id="fcgMotivo" onchange="fcCalcDif()">
+          <option value="umidade">Desconto de umidade</option>
+          <option value="peso">Diferença de peso no romaneio</option>
+          <option value="outro">Outro motivo</option>
+        </select></div>
+    </div>
+
+    <div class="fc-mini-lbl">Pagamento</div>
+    <div class="fc-grid2">
+      <div class="fc-campo"><label>Recebido em</label><input type="date" id="fcgData" onchange="fcCalcDif()"></div>
+      <div class="fc-campo"><label>Valor recebido (R$)</label>
+        <input type="text" inputmode="decimal" id="fcgValor" placeholder="0,00"></div>
+    </div>
+
+    <div class="fc-campo"><label>Observação</label><input type="text" id="fcgObs" placeholder="ex: umidade acima do limite na nota"></div>
+    <div id="fcgDiferenca"></div>
+
+    <div style="display:flex;gap:10px;justify-content:space-between;margin-top:18px;flex-wrap:wrap">
+      <button class="btn-danger" id="fcgDesfazer" onclick="fcDesfazerPago()" style="display:none">↺ Apagar lançamento</button>
+      <span style="flex:1"></span>
+      <button class="btn-secondary" onclick="fcFecharPago()">Cancelar</button>
+      <button class="btn btn-primary" id="fcgSalvarBtn" onclick="fcSalvarPago()">💾 Salvar</button>
     </div>
   </div>
 </div>
@@ -1758,9 +2022,84 @@ table.ger-tab .num{font-family:'JetBrains Mono',monospace;font-variant-numeric:t
       <div class="page" id="pageContratos">
         <div class="page-header">
           <h1 class="page-title">📑 Contratos</h1>
-          <button class="btn btn-primary btn-sm" id="ctrAddBtn" onclick="openContratoModal()" style="display:none">➕ Novo Contrato</button>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-secondary btn-sm" id="fcPdfBtn" onclick="fcGerarPDF()" style="display:none">🖨️ Relatório em PDF</button>
+            <button class="btn btn-primary btn-sm" id="fcAddRegraBtn" onclick="fcAbrirRegra()" style="display:none">➕ Nova regra de local</button>
+            <button class="btn btn-primary btn-sm" id="ctrAddBtn" onclick="openContratoModal()" style="display:none">➕ Novo Contrato</button>
+          </div>
         </div>
-        <div id="contratosCards"></div>
+
+        <div class="view-tabs">
+          <button class="view-tab active" id="ctrTabBtnMetas" onclick="showContratoView('metas')">📊 Metas<small>quanto falta entregar</small></button>
+          <button class="view-tab" id="ctrTabBtnFech" onclick="showContratoView('fechamentos')">💰 Fechamentos<small>quanto tenho a receber</small></button>
+        </div>
+
+        <!-- visao METAS (a que ja existia) -->
+        <div id="ctrViewMetas">
+          <div id="contratosCards"></div>
+        </div>
+
+        <!-- visao FECHAMENTOS E PAGAMENTOS -->
+        <div id="ctrViewFech" style="display:none">
+          <div class="fc-vazio" id="fcSemRegra" style="display:none">
+            Nenhuma regra de fechamento cadastrada ainda.<br>
+            Clique em <b>➕ Nova regra de local</b> para dizer como cada cliente corta o período de entrega e quando paga.
+          </div>
+
+          <div class="kpi-row" id="fcKpis"></div>
+
+          <div class="filters">
+            <select class="filter-select" id="fcLocal" onchange="fcRender()"></select>
+            <input type="date" class="filter-select" id="fcDe" onchange="fcRender()" title="Vencimento de">
+            <input type="date" class="filter-select" id="fcAte" onchange="fcRender()" title="Vencimento até">
+            <select class="filter-select" id="fcStatus" onchange="fcRender()">
+              <option value="">Todos os status</option>
+              <option value="atrasado">Atrasado</option>
+              <option value="vencer">A vencer</option>
+              <option value="pago">Pago</option>
+            </select>
+          </div>
+
+          <div class="fc-aviso" id="fcAviso"></div>
+
+          <div class="fc-painel">
+            <div class="fc-painel-head"><h3>Fechamentos</h3><span class="fc-badge" id="fcBadge"></span></div>
+            <div class="fc-rolo alta" id="fcTabela"></div>
+          </div>
+
+          <div class="fc-painel">
+            <div class="fc-painel-head"><h3>Quem paga bem e quem paga mal</h3>
+              <span class="fc-badge">do pior para o melhor pagador</span></div>
+            <div class="fc-rolo" id="fcPagador"></div>
+          </div>
+
+          <div class="fc-chart-grid">
+            <div class="fc-chart-card">
+              <div class="fc-chart-tit"><h4>🥧 Comparativo entre locais</h4><span class="fc-badge" id="fcBadgeConc"></span></div>
+              <div class="fc-chart-pergunta">Quanto do faturamento vem de cada cliente. Fatia grande demais num só é risco.</div>
+              <div class="fc-chart-box" id="fcBoxConc"><canvas id="fcCanvasConc"></canvas></div>
+            </div>
+            <div class="fc-chart-card">
+              <div class="fc-chart-tit"><h4>📊 Faturado × Recebido — quanto se perde no desconto</h4><span class="fc-badge" id="fcBadgeEvol"></span></div>
+              <div class="fc-chart-pergunta">
+                Volume entregue × preço contra o que o cliente de fato pagou: a diferença é o desconto.
+                <b>Só fechamentos já pagos</b> — senão o que ainda nem venceu apareceria como perda.
+              </div>
+              <div class="fc-chart-box" id="fcBoxEvol"><canvas id="fcCanvasEvol"></canvas></div>
+            </div>
+          </div>
+
+          <div class="page-header" style="margin-top:22px">
+            <h1 class="page-title" style="font-size:20px">⚙️ Regras e preços por local</h1>
+          </div>
+          <div class="fc-regra-grid" id="fcRegraCards"></div>
+
+          <div class="fc-painel" style="margin-top:16px">
+            <div class="fc-painel-head"><h3>Feriados nacionais considerados</h3>
+              <span class="fc-badge" id="fcAnoFer"></span></div>
+            <div class="fc-feriados" id="fcFeriados"></div>
+          </div>
+        </div>
       </div>
 
       <!-- HISTORICO PAGE (admin only) -->
@@ -2057,7 +2396,7 @@ table.ger-tab .num{font-family:'JetBrains Mono',monospace;font-variant-numeric:t
 
 <script>
 // ==================== DATA (carregado do Google Sheets) ====================
-var DB = { cadastro: [], manutRealizada: [], manutProgramada: [], garantiaCaminhoes: [], manutProgramadaGarantia: [], manutPneusItens: [], maquinas: [], maqLocalizacao: [], maqAbastecimento: [], maqManutencao: [], tanques: [], tanqueEntradas: [], frequencia: [], alertas: [], contratos: [], nfDocumentos: [], nfItens: [] };
+var DB = { cadastro: [], manutRealizada: [], manutProgramada: [], garantiaCaminhoes: [], manutProgramadaGarantia: [], manutPneusItens: [], maquinas: [], maqLocalizacao: [], maqAbastecimento: [], maqManutencao: [], tanques: [], tanqueEntradas: [], frequencia: [], alertas: [], contratos: [], nfDocumentos: [], nfItens: [], regrasFechamento: [], precosDescarga: [], fechamentos: [] };
 var BASE = { motoristas: [], localCarga: [], localDescarga: [], placas: [], localAbast: [], classeDesp: [], classeDespManut: {}, tipoManut: [], clientesM3: [] };
 var LOCAIS_DATA = [];
 var MOTORISTAS_DATA = [];
@@ -2154,12 +2493,14 @@ function loadFromSheets(callback) {
     sbFetchAll('tanques'), sbFetchAll('tanque_entradas'), sbFetchAll('frequencia'), sbFetchAll('alertas'),
     sbFetchAll('garantia_caminhoes'), sbFetchAll('manut_programada_garantia'), sbFetchAll('manut_pneus_itens'),
     sbFetchAll('contratos'), sbFetchAll('nf_documentos'), sbFetchAll('nf_itens'),
+    sbFetchAll('regras_fechamento'), sbFetchAll('precos_descarga'), sbFetchAll('fechamentos'),
   ]).then(function(r){
     var cadastroR=r[0], manutRR=r[1], manutPR=r[2], locaisR=r[3], motoristasR=r[4], caminhoesR=r[5],
         classesR=r[6], profilesR=r[7], maquinasR=r[8], maqLocR=r[9], maqAbR=r[10], maqManR=r[11],
         tanquesR=r[12], tanqueEntR=r[13], freqR=r[14], alertasR=r[15],
         garantiaR=r[16], manutPGR=r[17], manutPneusR=r[18], contratosR=r[19],
-        nfDocR=r[20], nfItensR=r[21];
+        nfDocR=r[20], nfItensR=r[21],
+        regrasFechR=r[22], precosDescR=r[23], fechamentosR=r[24];
 
     DB.cadastro = cadastroR.map(function(x){ return {
       ID:x.id, MOTORISTA:x.motorista, DATA:x.data, 'SITUAÇÃO':x.situacao, ENTREGA:x.entrega, PLACA:x.placa,
@@ -2289,6 +2630,32 @@ function loadFromSheets(callback) {
       ID:x.id, NOME:x.nome, LOCAL_DESCARGA:x.local_descarga, PERIODICIDADE:x.periodicidade,
       QUANTIDADE_META:x.quantidade_meta, DIA_INICIO_SEMANA:x.dia_inicio_semana,
       DATA_INICIO:x.data_inicio, DATA_FIM:x.data_fim,
+      USUARIO:x.usuario_nome_legado, CRIADO_EM:x.criado_em
+    };});
+
+    // ---------- FECHAMENTO E PAGAMENTO (sub-aba de Contratos, migration 0034) ----------
+    // cortes vem como jsonb: o Postgres já devolve array pronto, mas linha antiga
+    // ou texto solto viraria string — por isso o parse defensivo.
+    DB.regrasFechamento = regrasFechR.map(function(x){
+      var cortes=x.cortes;
+      if(typeof cortes==='string'){ try{ cortes=JSON.parse(cortes); }catch(e){ cortes=null; } }
+      return {
+        ID:x.id, LOCAL_DESCARGA:x.local_descarga, VIGENTE_DE:x.vigente_de, CICLO:x.ciclo,
+        DIA_INICIO:x.dia_inicio, DIAS_DURACAO:x.dias_duracao, ANEXA_DIAS_SOLTOS:x.anexa_dias_soltos,
+        PAG_TIPO:x.pag_tipo, PAG_VALOR:x.pag_valor, CORTES:cortes,
+        USUARIO:x.usuario_nome_legado, CRIADO_EM:x.criado_em
+      };
+    });
+
+    DB.precosDescarga = precosDescR.map(function(x){ return {
+      ID:x.id, LOCAL_DESCARGA:x.local_descarga, VIGENTE_DE:x.vigente_de, PRECO:x.preco,
+      USUARIO:x.usuario_nome_legado, CRIADO_EM:x.criado_em
+    };});
+
+    DB.fechamentos = fechamentosR.map(function(x){ return {
+      ID:x.id, LOCAL_DESCARGA:x.local_descarga, DATA_INI:x.data_ini, DATA_FIM:x.data_fim,
+      DESCONTO:x.desconto, MOTIVO_DESCONTO:x.motivo_desconto,
+      DATA_PAGAMENTO:x.data_pagamento, VALOR_RECEBIDO:x.valor_recebido, OBSERVACAO:x.observacao,
       USUARIO:x.usuario_nome_legado, CRIADO_EM:x.criado_em
     };});
 
@@ -2513,6 +2880,26 @@ function _rotearAction(action, data) {
     case 'addContrato': return sb.from('contratos').insert(_comUsuarioAtual(_lowerKeys(data))).select().then(_unwrap);
     case 'updateContrato': return sb.from('contratos').update(_lowerKeys(data.row||{})).eq('id', data.id).select().then(_unwrap);
     case 'deleteContrato': return sb.from('contratos').delete().eq('id', data.id).then(_unwrap);
+
+    // ---------- FECHAMENTO E PAGAMENTO ----------
+    // regras_fechamento e precos_descarga têm unique (local_descarga, vigente_de);
+    // fechamentos tem unique (local_descarga, data_ini, data_fim). Por isso o
+    // preço e a baixa usam upsert: salvar de novo a mesma data é correção, não
+    // linha nova.
+    case 'addRegraFechamento': return sb.from('regras_fechamento').insert(_comUsuarioAtual(_lowerKeys(data))).select().then(_unwrap);
+    case 'updateRegraFechamento': return sb.from('regras_fechamento').update(_lowerKeys(data.row||{})).eq('id', data.id).select().then(_unwrap);
+    case 'deleteRegraFechamento': return sb.from('regras_fechamento').delete().eq('id', data.id).then(_unwrap);
+
+    case 'savePrecoDescarga': return sb.from('precos_descarga')
+      .upsert(_comUsuarioAtual(_lowerKeys(data)), { onConflict: 'local_descarga,vigente_de' }).select().then(_unwrap);
+    case 'deletePrecoDescarga': return sb.from('precos_descarga').delete().eq('id', data.id).then(_unwrap);
+
+    case 'saveFechamento': {
+      var _fRow=_comUsuarioAtual(_lowerKeys(data.row||{}));
+      if (data.id) return sb.from('fechamentos').update(_fRow).eq('id', data.id).select().then(_unwrap);
+      return sb.from('fechamentos').upsert(_fRow, { onConflict: 'local_descarga,data_ini,data_fim' }).select().then(_unwrap);
+    }
+    case 'deleteFechamento': return sb.from('fechamentos').delete().eq('id', data.id).then(_unwrap);
 
     // ---------- USUÁRIOS (gestão de contas via Edge Function, única peça com acesso à service_role) ----------
     case 'addUsuario':
@@ -16159,14 +16546,38 @@ function contratoStatus(pctEntregue,elapsedFrac){
   return {cor:'#ef4444', label:'Atrasado'};
 }
 
-function buildContratos(){ renderContratosCards(); }
+/* A aba tem duas visões: a de Metas, que já existia, e a de Fechamentos e
+   Pagamentos (js/fechamentos.js). A escolha não é lembrada de propósito: quem
+   abre Contratos quer ver primeiro o que falta entregar. */
+var _ctrVista='metas';
+function showContratoView(v){
+  _ctrVista=(v==='fechamentos')?'fechamentos':'metas';
+  var fech=_ctrVista==='fechamentos';
+  var m=document.getElementById('ctrViewMetas'); if(m) m.style.display=fech?'none':'';
+  var f=document.getElementById('ctrViewFech'); if(f) f.style.display=fech?'':'none';
+  var t1=document.getElementById('ctrTabBtnMetas'); if(t1) t1.classList.toggle('active',!fech);
+  var t2=document.getElementById('ctrTabBtnFech'); if(t2) t2.classList.toggle('active',fech);
+  var admin=maqIsAdmin();
+  var b1=document.getElementById('ctrAddBtn');     if(b1) b1.style.display=(!fech&&admin)?'inline-flex':'none';
+  var b2=document.getElementById('fcAddRegraBtn'); if(b2) b2.style.display=(fech&&admin)?'inline-flex':'none';
+  var b3=document.getElementById('fcPdfBtn');      if(b3) b3.style.display=fech?'inline-flex':'none';
+  // Só monta a visão de fechamentos quando ela aparece: gerar um ano de janelas
+  // para todos os locais custa, e quem só quer ver metas não deve pagar por isso.
+  if(fech && typeof buildFechamentos==='function') buildFechamentos();
+}
+
+function buildContratos(){
+  renderContratosCards();
+  showContratoView(_ctrVista);
+}
 
 function renderContratosCards(){
   var cont=document.getElementById('contratosCards');
   if(!cont) return;
   var admin=maqIsAdmin();
-  var addBtn=document.getElementById('ctrAddBtn');
-  if(addBtn) addBtn.style.display=admin?'inline-flex':'none';
+  // O botão de novo contrato só vale na visão de Metas; quem decide é
+  // showContratoView, senão ele reapareceria sobre a visão de Fechamentos a cada
+  // recarga de dados.
   var lista=DB.contratos.slice().sort(function(a,b){return String(a.NOME||'').localeCompare(String(b.NOME||''),'pt-BR',{sensitivity:'base'})});
   if(!lista.length){
     cont.innerHTML='<div style="padding:30px;text-align:center;color:var(--text2)">Nenhum contrato cadastrado'+(admin?'. Clique em "Novo Contrato".':'.')+'</div>';
@@ -16308,6 +16719,1735 @@ function confirmContratoDelete(){
   });
 }
 // ===== FIM MÓDULO CONTRATOS =====
+</script>
+<script>
+// ============================================================
+// ===== MÓDULO FECHAMENTOS (sub-aba de Contratos) ============
+// Controle de fechamento e pagamento das entregas, por LOCAL DE DESCARGA.
+// Tabelas: regras_fechamento, precos_descarga, fechamentos (migration 0034).
+// Visível para DIRETOR e ADMIN; só ADMIN cadastra e dá baixa.
+//
+// NADA de quantidade digitada: viagens e volume são somados ao vivo de
+// DB.cadastro dentro da janela de cada fechamento, do mesmo jeito que a aba de
+// metas já faz. Valor previsto = quantidade x preço vigente na data de
+// fechamento; também não é gravado.
+//
+// Tudo dentro de uma IIFE e exposto no window só o que o HTML chama: o build
+// junta todos os js/ num arquivo só, e nome solto aqui pode colidir com outra
+// aba.
+// ============================================================
+
+// ---------- 1 de 2: O MOTOR ----------
+// Sem nenhum acesso ao DOM de propósito: roda igual no Node, e é por isso que
+// dá para conferi-lo com scripts/fechamentos-mockup/conferencia.js (27 testes).
+(function(root){
+"use strict";
+
+var DIA_NOME=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+var DIA_ABREV=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+
+// ---------- datas (sempre texto 'YYYY-MM-DD', meio-dia para não cair em fuso) ----------
+function iso(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function dt(s){ return new Date(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10), 12,0,0); }
+function addDias(s,n){ var d=dt(s); d.setDate(d.getDate()+n); return iso(d); }
+function diaSemana(s){ return dt(s).getDay(); }
+function ultimoDiaMes(y,m){ return new Date(y,m+1,0).getDate(); }
+function cmp(a,b){ return a<b?-1:(a>b?1:0); }
+function dataBR(s){ return s? s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4) : ''; }
+function diasEntre(a,b){ return Math.round((dt(b)-dt(a))/86400000); }
+
+// ---------- feriados nacionais ----------
+// Páscoa pelo algoritmo gregoriano anônimo (Meeus/Jones/Butcher).
+function pascoa(y){
+  var a=y%19, b=Math.floor(y/100), c=y%100;
+  var d=Math.floor(b/4), e=b%4;
+  var f=Math.floor((b+8)/25), g=Math.floor((b-f+1)/3);
+  var h=(19*a+b-d-g+15)%30;
+  var i=Math.floor(c/4), k=c%4;
+  var l=(32+2*e+2*i-h-k)%7;
+  var m=Math.floor((a+11*h+22*l)/451);
+  var mes=Math.floor((h+l-7*m+114)/31), dia=((h+l-7*m+114)%31)+1;
+  return iso(new Date(y,mes-1,dia,12,0,0));
+}
+// Dias em que não há compensação bancária. Inclui Carnaval e Corpus Christi:
+// juridicamente são ponto facultativo, não feriado, mas o banco não compensa,
+// então o dinheiro não cai — que é o que importa aqui.
+function feriados(y){
+  var p=pascoa(y), f=[
+    {data:y+'-01-01', nome:'Confraternização Universal'},
+    {data:y+'-04-21', nome:'Tiradentes'},
+    {data:y+'-05-01', nome:'Dia do Trabalho'},
+    {data:y+'-09-07', nome:'Independência'},
+    {data:y+'-10-12', nome:'Nossa Senhora Aparecida'},
+    {data:y+'-11-02', nome:'Finados'},
+    {data:y+'-11-15', nome:'Proclamação da República'},
+    {data:y+'-12-25', nome:'Natal'},
+    {data:addDias(p,-48), nome:'Carnaval (segunda)', banco:true},
+    {data:addDias(p,-47), nome:'Carnaval (terça)', banco:true},
+    {data:addDias(p,-2),  nome:'Sexta-feira Santa'},
+    {data:addDias(p,60),  nome:'Corpus Christi', banco:true}
+  ];
+  // Consciência Negra virou feriado nacional pela Lei 14.759/2023, válido de 2024 em diante.
+  if(y>=2024) f.push({data:y+'-11-20', nome:'Consciência Negra'});
+  f.sort(function(a,b){ return cmp(a.data,b.data); });
+  return f;
+}
+var _cacheFer={};
+function feriadosSet(y){
+  if(!_cacheFer[y]){
+    var m={};
+    feriados(y).forEach(function(x){ m[x.data]=x.nome; });
+    _cacheFer[y]=m;
+  }
+  return _cacheFer[y];
+}
+function feriadoNome(s, extras){
+  if(extras && extras[s]) return extras[s];
+  return feriadosSet(+s.slice(0,4))[s]||null;
+}
+function ehDiaUtil(s, extras){
+  var w=diaSemana(s);
+  if(w===0||w===6) return false;
+  return !feriadoNome(s, extras);
+}
+// Adia para o próximo dia útil. Devolve também o motivo, para a tela poder
+// explicar por que a data prevista não é a data "crua" da regra.
+function proximoDiaUtil(s, extras){
+  var d=s, motivo=null, voltas=0;
+  while(!ehDiaUtil(d, extras) && voltas<15){
+    if(!motivo){
+      var w=diaSemana(d);
+      motivo=(w===0||w===6) ? ('cai '+(w===0?'domingo':'sábado')) : ('feriado: '+feriadoNome(d, extras));
+    }
+    d=addDias(d,1); voltas++;
+  }
+  return {data:d, ajustado:d!==s, motivo:motivo};
+}
+
+// ---------- versões de regra e de preço ----------
+function versoesDoLocal(lista, local){
+  return (lista||[]).filter(function(r){ return r.local===local; })
+                    .sort(function(a,b){ return cmp(a.vigenteDe,b.vigenteDe); });
+}
+// Preço de um fechamento: o vigente na data de fechamento. Sem preço cadastrado
+// até ali devolve null — a tela mostra "sem preço", nunca R$ 0.
+function precoNaData(precos, local, data){
+  var vs=versoesDoLocal(precos, local), achado=null;
+  for(var i=0;i<vs.length;i++){ if(vs[i].vigenteDe<=data) achado=vs[i]; else break; }
+  return achado;
+}
+
+// ---------- geração das janelas de uma versão de regra ----------
+// Semanal: a cadência é sempre de 7 dias; a DURAÇÃO pode ser menor (Inpasa
+// fecha segunda a sábado = 6 dias). O dia que sobra entra no fechamento que
+// acabou de fechar quando anexaDiasSoltos = true, então a janela de CONTAGEM
+// vai até a véspera do próximo início, mas a data de FECHAMENTO (de onde sai o
+// prazo de pagamento) continua sendo o último dia da duração declarada.
+function janelasSemanal(regra, de, ate){
+  var dur=Math.max(1, Math.min(7, Number(regra.diasDuracao||7)));
+  var ini=regra.vigenteDe;
+  // Alinha para trás: a janela que CONTÉM a data de início da regra começou no
+  // último "dia de início" em ou antes dela. Sem isso, as entregas dos
+  // primeiros dias ficariam fora de qualquer fechamento.
+  var recuo=(diaSemana(ini)-Number(regra.diaInicio)+7)%7;
+  ini=addDias(ini,-recuo);
+  var out=[];
+  while(ini<=ate){
+    var proxIni=addDias(ini,7);
+    var fimDecl=addDias(ini,dur-1);
+    var fimCont=regra.anexaDiasSoltos!==false ? addDias(proxIni,-1) : fimDecl;
+    out.push({ini:ini, fim:fimCont, fimFechamento:fimDecl});
+    ini=proxIni;
+  }
+  return out.filter(function(j){ return j.fim>=de; });
+}
+// Mensal por cortes de dia: 01-10 / 11-20 / 21-fim. diaFim null = fim do mês.
+function janelasMensal(regra, de, ate){
+  var cortes=(regra.cortes||[]).slice().sort(function(a,b){ return a.diaIni-b.diaIni; });
+  var out=[];
+  var y=+regra.vigenteDe.slice(0,4), m=+regra.vigenteDe.slice(5,7)-1;
+  var fimY=+ate.slice(0,4), fimM=+ate.slice(5,7)-1;
+  while(y<fimY || (y===fimY && m<=fimM)){
+    var ult=ultimoDiaMes(y,m);
+    for(var i=0;i<cortes.length;i++){
+      var c=cortes[i];
+      var dIni=Math.min(c.diaIni, ult);
+      var dFim=(c.diaFim==null) ? ult : Math.min(c.diaFim, ult);
+      if(dFim<dIni) continue;
+      var jIni=iso(new Date(y,m,dIni,12,0,0)), jFim=iso(new Date(y,m,dFim,12,0,0));
+      // A regra só vale a partir da sua data de vigência: corte que terminou
+      // antes dela pertence à versão anterior da regra.
+      if(jFim<regra.vigenteDe) continue;
+      out.push({ini:jIni, fim:jFim, fimFechamento:jFim, corte:c});
+    }
+    m++; if(m>11){ m=0; y++; }
+  }
+  return out.filter(function(j){ return j.fim>=de && j.ini<=ate; });
+}
+
+// ---------- data de pagamento ----------
+function pagamentoCru(regra, janela){
+  if(regra.ciclo==='mensal_dias'){
+    var c=janela.corte||{};
+    var y=+janela.fim.slice(0,4), m=+janela.fim.slice(5,7)-1;
+    var alvoM=m+Number(c.pagMes||0), alvoY=y;
+    while(alvoM>11){ alvoM-=12; alvoY++; }
+    // Dia que não existe no mês (30 em fevereiro) vira o último dia do mês.
+    var dia=Math.min(Number(c.pagDia), ultimoDiaMes(alvoY,alvoM));
+    return iso(new Date(alvoY,alvoM,dia,12,0,0));
+  }
+  var base=janela.fimFechamento;
+  if(regra.pagTipo==='proximo_dia_semana'){
+    var alvo=Number(regra.pagValor);
+    var avanca=(alvo-diaSemana(base)+7)%7;
+    if(avanca===0) avanca=7;            // "próxima quinta" nunca é o próprio dia
+    return addDias(base,avanca);
+  }
+  return addDias(base, Number(regra.pagValor||0));  // dias corridos após o fim
+}
+
+// ---------- geração completa de um local ----------
+// Percorre a linha do tempo das versões de regra: cada versão gera janelas da
+// sua vigência até a véspera da versão seguinte.
+function gerarLocal(regras, precos, local, de, ate, extras){
+  var vs=versoesDoLocal(regras, local);
+  if(!vs.length) return [];
+  var out=[];
+  vs.forEach(function(regra, idx){
+    var prox=vs[idx+1];
+    var limite=prox ? addDias(prox.vigenteDe,-1) : ate;
+    if(limite>ate) limite=ate;
+    if(limite<de && !prox) return;
+    var js=(regra.ciclo==='mensal_dias') ? janelasMensal(regra, de, limite)
+                                         : janelasSemanal(regra, de, limite);
+    js.forEach(function(j){
+      if(j.ini>limite) return;
+      var cru=pagamentoCru(regra, j);
+      var aj=proximoDiaUtil(cru, extras);
+      var pv=precoNaData(precos, local, j.fimFechamento);
+      out.push({
+        local:local,
+        ini:j.ini, fim:j.fim, fimFechamento:j.fimFechamento,
+        pagamentoCru:cru, pagamento:aj.data, ajustado:aj.ajustado, motivoAjuste:aj.motivo,
+        preco: pv? Number(pv.preco) : null,
+        precoVigenteDe: pv? pv.vigenteDe : null,
+        regraVigenteDe: regra.vigenteDe,
+        regraCiclo: regra.ciclo,
+        rotulo: rotuloJanela(j)
+      });
+    });
+  });
+  out.sort(function(a,b){ return cmp(a.ini,b.ini); });
+  return out;
+}
+function rotuloJanela(j){
+  var a=dataBR(j.ini).slice(0,5), b=dataBR(j.fim).slice(0,5);
+  return DIA_ABREV[diaSemana(j.ini)]+' '+a+' a '+DIA_ABREV[diaSemana(j.fim)]+' '+b;
+}
+function gerar(regras, precos, locais, de, ate, extras){
+  var out=[];
+  (locais||[]).forEach(function(l){ out=out.concat(gerarLocal(regras,precos,l,de,ate,extras)); });
+  out.sort(function(a,b){ return cmp(a.ini,b.ini)||cmp(a.local,b.local); });
+  return out;
+}
+
+// ---------- a regra em português, para conferir sem abrir o cadastro ----------
+function descreverRegra(r){
+  var p;
+  if(r.ciclo==='mensal_dias'){
+    var partes=(r.cortes||[]).slice().sort(function(a,b){return a.diaIni-b.diaIni;}).map(function(c){
+      var faixa='do dia '+String(c.diaIni).padStart(2,'0')+(c.diaFim==null?' ao fim do mês':(' a '+String(c.diaFim).padStart(2,'0')));
+      return faixa+' paga no dia '+String(c.pagDia).padStart(2,'0')+(Number(c.pagMes)?' do mês seguinte':'');
+    });
+    return 'Fechamento '+partes.join('; ')+'.';
+  }
+  var dur=Number(r.diasDuracao||7);
+  var fimDia=(Number(r.diaInicio)+dur-1)%7;
+  if(r.pagTipo==='proximo_dia_semana') p='paga na '+DIA_NOME[Number(r.pagValor)].toLowerCase()+' seguinte';
+  else p='paga '+Number(r.pagValor)+' dia'+(Number(r.pagValor)===1?'':'s')+' depois do fechamento';
+  return 'Fechamento de '+DIA_NOME[Number(r.diaInicio)].toLowerCase()+' a '+DIA_NOME[fimDia].toLowerCase()+
+         ' e '+p+'.'+(dur<7 && r.anexaDiasSoltos!==false ? ' Entrega em '+DIA_NOME[(Number(r.diaInicio)+6)%7].toLowerCase()+' entra no fechamento que acabou de fechar.' : '');
+}
+
+// ---------- travas de cadastro ----------
+// Data de vigência (de regra nova ou de preço novo) que cai no meio de uma
+// janela parte o fechamento no meio. Avisa antes de salvar, como combinado.
+function conferirVigencia(regras, local, dataVig, ate){
+  var vs=versoesDoLocal(regras, local);
+  if(!vs.length) return {ok:true};
+  var js=gerarLocal(regras, [], local, addDias(dataVig,-40), ate||addDias(dataVig,40));
+  for(var i=0;i<js.length;i++){
+    if(js[i].ini===dataVig) return {ok:true};
+    if(js[i].ini<dataVig && js[i].fim>=dataVig){
+      return {ok:false, janela:js[i],
+        msg:'A data '+dataBR(dataVig)+' cai no meio do fechamento '+dataBR(js[i].ini)+' a '+dataBR(js[i].fim)+
+            '. O início desse fechamento é '+dataBR(js[i].ini)+' e o próximo começa em '+dataBR(addDias(js[i].fim,1))+'.'};
+    }
+  }
+  return {ok:true};
+}
+
+var API={
+  DIA_NOME:DIA_NOME, DIA_ABREV:DIA_ABREV,
+  iso:iso, dt:dt, addDias:addDias, diaSemana:diaSemana, dataBR:dataBR, diasEntre:diasEntre,
+  ultimoDiaMes:ultimoDiaMes,
+  pascoa:pascoa, feriados:feriados, feriadoNome:feriadoNome, ehDiaUtil:ehDiaUtil, proximoDiaUtil:proximoDiaUtil,
+  precoNaData:precoNaData, versoesDoLocal:versoesDoLocal,
+  gerar:gerar, gerarLocal:gerarLocal, pagamentoCru:pagamentoCru,
+  descreverRegra:descreverRegra, conferirVigencia:conferirVigencia
+};
+if(typeof module!=='undefined' && module.exports) module.exports=API;
+root.FECH=API;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+// ---------- 2 de 2: A TELA ----------
+// Tudo encapsulado: só entra no window o que o HTML chama por onclick.
+(function(){
+"use strict";
+
+var MOTIVOS={umidade:'desconto de umidade', peso:'diferença de peso no romaneio', outro:'outro motivo'};
+var MOTIVO_CURTO={umidade:'umidade', peso:'peso', outro:'outro'};
+
+function hojeISO(){
+  var d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+function brl(v){ return 'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function brlCurto(v){
+  var n=Number(v);
+  if(Math.abs(n)>=1000000) return 'R$ '+(n/1000000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi';
+  if(Math.abs(n)>=1000) return 'R$ '+(n/1000).toLocaleString('pt-BR',{maximumFractionDigits:0})+' mil';
+  return 'R$ '+n.toLocaleString('pt-BR',{maximumFractionDigits:0});
+}
+function qtd(v){ return Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function pct(v){ return Number(v).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%'; }
+function mesRotulo(iso){
+  var m=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  return m[+iso.slice(5,7)-1]+'/'+iso.slice(2,4);
+}
+// Unidade é propriedade do LOCAL. getUnit() já é a fonte do resto do sistema
+// (M³ para quem está em BASE.clientesM3, TON para o resto) — não duplicar aqui.
+function unidadeDe(l){ return (typeof getUnit==='function')?getUnit(l):'TON'; }
+function ehAdmin(){ return (typeof maqIsAdmin==='function') ? maqIsAdmin() : false; }
+
+/* Campo de dinheiro usa a máscara do resto do sistema (js/mascaras.js): digita
+   só número e ela põe milhar e vírgula sozinha. Por isso os inputs são type=text
+   — um type=number recusa "1.234,56" — e a LEITURA volta por num(), nunca por
+   Number(), que daria NaN no ponto de milhar. clonarEMascarar troca o elemento
+   por um clone, então chamar a cada abertura não empilha listener.
+   maxInt: 4 no preço por unidade (9.999,99 já é muita tarifa) e 7 nos valores de
+   fechamento inteiro (9.999.999,99). */
+function mascarar(id, maxInt, aoDigitar){
+  if(typeof clonarEMascarar==='function') clonarEMascarar(id, maxInt, 2);
+  // O cálculo PRECISA vir depois da máscara. Num atributo oninput ele seria
+  // registrado no parse do HTML, antes dela, e leria o campo ainda cru: digitar
+  // o último 1 de 3275091 dá "3.275,091" no instante da tecla, e a conta saía
+  // com 3.275,09 em vez de 32.750,91. Registrando aqui, depois de clonar, a
+  // ordem fica máscara -> cálculo. O clone descarta os listeners anteriores,
+  // então reabrir o modal não empilha nada.
+  if(aoDigitar){
+    var e=el(id);
+    if(e) e.addEventListener('input', aoDigitar);
+  }
+}
+// Número -> texto já no formato da máscara. Vazio/zero devolve '' para o campo
+// ficar em branco em vez de "0,00", que confunde com desconto lançado.
+function paraCampo(v){
+  var n=Number(v);
+  if(!n || isNaN(n)) return '';
+  return fmtCampo(n);
+}
+function fmtCampo(v){
+  var n=Number(v); if(isNaN(n)) n=0;
+  return n.toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+/* ============================================================
+   DADOS: o que vem do banco, traduzido para o formato do motor.
+   O motor não conhece o Supabase, e é isso que deixa ele testável no Node.
+   ============================================================ */
+function regras(){
+  return (DB.regrasFechamento||[]).map(function(r){
+    return {
+      _id:r.ID, local:r.LOCAL_DESCARGA, vigenteDe:r.VIGENTE_DE, ciclo:r.CICLO,
+      diaInicio:r.DIA_INICIO, diasDuracao:r.DIAS_DURACAO, anexaDiasSoltos:r.ANEXA_DIAS_SOLTOS!==false,
+      pagTipo:r.PAG_TIPO, pagValor:r.PAG_VALOR, cortes:r.CORTES||null
+    };
+  });
+}
+function precos(){
+  return (DB.precosDescarga||[]).map(function(p){
+    return {_id:p.ID, local:p.LOCAL_DESCARGA, vigenteDe:p.VIGENTE_DE, preco:Number(p.PRECO)};
+  });
+}
+function chaveF(f){ return f.local+'|'+f.ini+'|'+f.fim; }
+// Mapa das baixas (desconto e/ou pagamento) pela janela, para achar em O(1)
+// enquanto a tabela é montada.
+function baixas(){
+  var m={};
+  (DB.fechamentos||[]).forEach(function(b){
+    m[b.LOCAL_DESCARGA+'|'+b.DATA_INI+'|'+b.DATA_FIM]={
+      id:b.ID, desconto:Number(b.DESCONTO||0), motivo:b.MOTIVO_DESCONTO||'',
+      data:b.DATA_PAGAMENTO||'', valor:Number(b.VALOR_RECEBIDO||0), obs:b.OBSERVACAO||''
+    };
+  });
+  return m;
+}
+var _baixas={};
+
+function locais(){
+  var m={};
+  regras().forEach(function(r){ m[r.local]=1; });
+  precos().forEach(function(p){ m[p.local]=1; });
+  return Object.keys(m).sort(function(a,b){ return a.localeCompare(b,'pt-BR'); });
+}
+
+/* As entregas de verdade: índice local -> [{data, quantidade}], montado uma vez
+   por render. Sem o índice, cada fechamento varreria DB.cadastro inteiro e a
+   tela com um ano de janelas ficaria pesada. */
+var _idx=null;
+function indexarCadastro(){
+  _idx={};
+  (DB.cadastro||[]).forEach(function(r){
+    var l=r['LOCAL DESCARGA'];
+    if(!l || !r.DATA) return;
+    (_idx[l]||(_idx[l]=[])).push({d:String(r.DATA).slice(0,10), q:num(r.QUANTIDADE)||0});
+  });
+  Object.keys(_idx).forEach(function(l){ _idx[l].sort(function(a,b){ return a.d<b.d?-1:(a.d>b.d?1:0); }); });
+}
+// Viagens e volume entregues dentro da janela. Nada digitado: é a mesma fonte
+// que a aba de metas usa.
+function entregas(f){
+  var arr=(_idx&&_idx[f.local])||[];
+  var viagens=0, quantidade=0;
+  for(var i=0;i<arr.length;i++){
+    if(arr[i].d<f.ini) continue;
+    if(arr[i].d>f.fim) break;
+    viagens++; quantidade+=arr[i].q;
+  }
+  return {viagens:viagens, quantidade:quantidade};
+}
+
+/* Para filtrar por VENCIMENTO é preciso gerar janelas que fecharam ANTES do
+   início do período, porque elas só pagam lá na frente. Quanto antes depende da
+   regra: dia 10 do mês seguinte, 20 dias depois, etc. */
+function maxAtrasoRegras(){
+  var m=14;
+  regras().forEach(function(r){
+    if(r.ciclo==='mensal_dias'){
+      (r.cortes||[]).forEach(function(c){ m=Math.max(m, Number(c.pagMes||0)*31+31); });
+    } else if(r.pagTipo==='dias_apos_fim'){
+      m=Math.max(m, Number(r.pagValor||0)+7);
+    } else { m=Math.max(m, 7); }
+  });
+  return m+10;      // folga para o adiamento até o próximo dia útil
+}
+
+/* ---------- status: três, como pedido ---------- */
+function baixaDe(f){ return _baixas[chaveF(f)]||null; }
+// Um lançamento pode ter só o desconto, sem pagamento: é o cliente que avisa o
+// abatimento antes de depositar. Só é "pago" quando tem data E valor.
+function pagoDe(f){ var b=baixaDe(f); return (b && b.data && b.valor>0) ? b : null; }
+function descontoDe(f){ var b=baixaDe(f); return (b && b.desconto>0) ? b.desconto : 0; }
+// O que você realmente espera receber: o previsto menos o desconto já conhecido.
+function liquidoDe(f){ if(f._valor==null) return null; return f._valor-descontoDe(f); }
+function statusDe(f, hoje){
+  if(pagoDe(f)) return {k:'pago', t:'Pago'};
+  if(f.pagamento<hoje) return {k:'atrasado', t:'Atrasado'};
+  return {k:'vencer', t:'A vencer'};
+}
+function diasInfo(f, hoje){
+  var p=pagoDe(f);
+  if(p){
+    var d=FECH.diasEntre(f.pagamento,p.data);
+    return {n:d, txt:(d>0?'+'+d+' d':(d<0?d+' d':'no prazo')),
+            cor:(d>2?'var(--red)':(d>0?'var(--yellow)':'var(--green)')),
+            titulo:(d>0?'pagou '+d+' dia(s) depois do vencimento':(d<0?'pagou adiantado':'pagou na data'))};
+  }
+  if(f.pagamento<hoje){
+    var a=FECH.diasEntre(f.pagamento,hoje);
+    return {n:a, txt:'+'+a+' d', cor:'var(--red)', titulo:'atrasado há '+a+' dia(s)'};
+  }
+  var falta=FECH.diasEntre(hoje,f.pagamento);
+  return {n:-falta, txt:'faltam '+falta, cor:'var(--text2)', titulo:'vence em '+falta+' dia(s)'};
+}
+/* Residual: o que sobrou de diferença DEPOIS de considerar o desconto lançado.
+   Normalmente zero. Se não for, é sinal de que falta explicar alguma coisa. */
+function residualDe(f){
+  var p=pagoDe(f), liq=liquidoDe(f);
+  if(!p || liq==null) return null;
+  var d=p.valor-liq;
+  return (Math.abs(d)<0.01)?null:d;
+}
+
+/* ============================================================
+   CÁLCULO AGREGADO — uma passada só alimenta KPIs, gráficos e tabelas.
+   ============================================================ */
+function apurar(lista, hoje){
+  var a={
+    recebido:0, atrasado:0, aReceber:0, faturado:0,
+    nPago:0, nAtrasado:0, nAReceber:0, semPreco:0,
+    porLocal:{}, porMes:{},
+    descUmidade:0, descPeso:0, descOutro:0, descTotal:0,
+    somaPrazoPrev:0, somaPrazoReal:0, somaAtraso:0, nPrazo:0
+  };
+  lista.forEach(function(f){
+    var ex=entregas(f); f._ex=ex;
+    f._valor=(f.preco!=null)?ex.quantidade*f.preco:null;
+    var st=statusDe(f,hoje); f._st=st;
+    var p=pagoDe(f); f._pago=p;
+    var b=baixaDe(f); f._baixa=b;
+
+    var L=a.porLocal[f.local]||(a.porLocal[f.local]={local:f.local, faturado:0, quantidade:0,
+      recebido:0, nPago:0, liquidoPago:0, somaPrazoPrev:0, somaPrazoReal:0, somaAtraso:0,
+      atrasado:0, aReceber:0, descUmidade:0, desconto:0});
+    L.quantidade+=ex.quantidade;
+
+    if(f._valor==null){ a.semPreco++; return; }
+    a.faturado+=f._valor; L.faturado+=f._valor;
+    var liq=liquidoDe(f);
+
+    // O desconto conta assim que é lançado, pago ou não: quando o cliente avisa
+    // o abatimento antes de depositar, a perda já é real.
+    var desc=descontoDe(f);
+    if(desc>0){
+      a.descTotal+=desc; L.desconto+=desc;
+      if(b.motivo==='umidade'){ a.descUmidade+=desc; L.descUmidade+=desc; }
+      else if(b.motivo==='peso') a.descPeso+=desc;
+      else a.descOutro+=desc;
+    }
+
+    // Mês do VENCIMENTO, o mesmo eixo do filtro.
+    var mes=f.pagamento.slice(0,7);
+    var M=a.porMes[mes]||(a.porMes[mes]={mes:mes, faturadoPago:0, recebido:0, desconto:0});
+
+    if(st.k==='pago'){
+      a.recebido+=p.valor; a.nPago++;
+      L.recebido+=p.valor; L.nPago++; L.liquidoPago+=liq;
+      // Só fechamento PAGO entra no faturado × recebido: comparar com o que
+      // ainda não venceu mostraria como perda algo que é só dinheiro no caminho.
+      M.faturadoPago+=f._valor; M.recebido+=p.valor; M.desconto+=desc;
+      var prazoPrev=FECH.diasEntre(f.fimFechamento,f.pagamento);
+      var prazoReal=FECH.diasEntre(f.fimFechamento,p.data);
+      L.somaPrazoPrev+=prazoPrev; L.somaPrazoReal+=prazoReal; L.somaAtraso+=(prazoReal-prazoPrev);
+      a.somaPrazoPrev+=prazoPrev; a.somaPrazoReal+=prazoReal; a.somaAtraso+=(prazoReal-prazoPrev); a.nPrazo++;
+    } else if(st.k==='atrasado'){
+      // Atrasado e a receber usam o LÍQUIDO: se o cliente já avisou que vai
+      // descontar, cobrar o valor cheio é se enganar.
+      a.atrasado+=liq; a.nAtrasado++; L.atrasado+=liq;
+    } else {
+      a.aReceber+=liq; a.nAReceber++; L.aReceber+=liq;
+    }
+  });
+  return a;
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+var _ultima=null;
+
+function el(id){ return document.getElementById(id); }
+function kpi(l,v,s,c){
+  return '<div class="kpi-card '+(c||'')+'"><div class="kpi-label">'+l+'</div>'+
+         '<div class="kpi-value">'+v+'</div><div class="kpi-sub">'+s+'</div></div>';
+}
+
+function montarFiltros(){
+  var sel=el('fcLocal'); if(!sel) return;
+  var atual=sel.value;
+  var h='<option value="">Todos os locais</option>';
+  locais().forEach(function(l){ h+='<option value="'+esc(l)+'">'+esc(l)+'</option>'; });
+  sel.innerHTML=h;
+  if(atual) sel.value=atual;
+  // Período padrão: o ano corrente, que é onde o dinheiro do ano está.
+  var hoje=hojeISO(), ano=hoje.slice(0,4);
+  if(el('fcDe') && !el('fcDe').value) el('fcDe').value=ano+'-01-01';
+  if(el('fcAte') && !el('fcAte').value) el('fcAte').value=ano+'-12-31';
+}
+
+function render(){
+  if(!el('fcTabela')) return;
+  var hoje=hojeISO();
+  var loc=el('fcLocal').value;
+  var de=el('fcDe').value||hoje.slice(0,4)+'-01-01';
+  var ate=el('fcAte').value||hoje.slice(0,4)+'-12-31';
+  var fStatus=el('fcStatus').value;
+  var alvo=loc?[loc]:locais();
+
+  _baixas=baixas();
+  indexarCadastro();
+
+  var rs=regras(), ps=precos();
+  el('fcSemRegra').style.display=rs.length?'none':'';
+  if(!rs.length){
+    el('fcKpis').innerHTML=''; el('fcTabela').innerHTML=''; el('fcPagador').innerHTML='';
+    el('fcAviso').innerHTML=''; el('fcBadge').textContent='';
+    renderRegras();
+    _ultima=null;
+    return;
+  }
+
+  // O intervalo recorta a DATA DE VENCIMENTO. Gera de antes para não perder o
+  // que fechou no mês passado e vence dentro do período.
+  var desde=FECH.addDias(de, -maxAtrasoRegras());
+  var lista=FECH.gerar(rs, ps, alvo, desde, ate)
+               .filter(function(f){ return f.pagamento>=de && f.pagamento<=ate; });
+  // statusDe() não depende de nada que apurar() calcula, então dá para recortar
+  // aqui e deixar KPIs, tabelas e gráficos todos sobre a mesma fatia.
+  if(fStatus) lista=lista.filter(function(f){ return statusDe(f,hoje).k===fStatus; });
+
+  var a=apurar(lista, hoje);
+  explicarFiltro(lista, de, ate, fStatus);
+
+  // ---- KPIs (os cinco pedidos) ----
+  var pmrPrev=a.nPrazo?a.somaPrazoPrev/a.nPrazo:0, pmrReal=a.nPrazo?a.somaPrazoReal/a.nPrazo:0;
+  var atrasoMedio=a.nPrazo?a.somaAtraso/a.nPrazo:0;
+  var h='';
+  h+=kpi('Valor recebido', brl(a.recebido),
+         a.nPago+' fechamento'+(a.nPago===1?'':'s')+' pago'+(a.nPago===1?'':'s'),'green');
+  h+=kpi('Valor atrasado', brl(a.atrasado),
+         a.nAtrasado+' fechamento'+(a.nAtrasado===1?'':'s')+' com vencimento passado','red');
+  h+=kpi('Valor a receber', brl(a.aReceber),
+         a.nAReceber+' fechamento'+(a.nAReceber===1?'':'s')+' ainda no prazo','');
+  h+=kpi('Prazo médio de recebimento', a.nPrazo?Math.round(pmrReal)+' dias':'—',
+         a.nPrazo?('prometido '+Math.round(pmrPrev)+' dias · '+(atrasoMedio>=0?'+':'')+atrasoMedio.toFixed(1)+' de atraso'):'nenhum pagamento registrado',
+         atrasoMedio>2?'yellow':'');
+  h+=kpi('Desconto de umidade', brl(a.descUmidade),
+         a.descTotal>0.01?('de '+brl(a.descTotal)+' de desconto total'):'nenhum desconto lançado','yellow');
+  el('fcKpis').innerHTML=h;
+
+  desenharGraficos(a);
+  renderPagador(a);
+  renderTabela(lista, hoje);
+  renderRegras();
+  renderFeriados(de,ate);
+  _ultima={lista:lista, apur:a, loc:loc, de:de, ate:ate, status:fStatus, hoje:hoje};
+}
+
+/* Diz em texto o que as datas recortaram: o intervalo é de vencimento, mas as
+   entregas que o geraram são de outro período, e isso precisa estar na tela. */
+function explicarFiltro(lista, de, ate, fStatus){
+  var e=el('fcAviso'); if(!e) return;
+  var NOME={atrasado:'atrasado', vencer:'a vencer', pago:'pago'};
+  var sufStatus=fStatus?(' Mostrando <b>só o que está '+NOME[fStatus]+'</b>, e os números do topo seguem esse recorte.'):'';
+  if(!lista.length){
+    e.innerHTML='Nenhum fechamento'+(fStatus?' '+NOME[fStatus]:'')+' vence entre '+FECH.dataBR(de)+' e '+FECH.dataBR(ate)+'.';
+    return;
+  }
+  var minI=lista[0].ini, maxF=lista[0].fim;
+  lista.forEach(function(f){ if(f.ini<minI) minI=f.ini; if(f.fim>maxF) maxF=f.fim; });
+  e.innerHTML='📅 O intervalo filtra a <b>data de vencimento</b>: '+FECH.dataBR(de)+' a '+FECH.dataBR(ate)+
+    '. São entregas feitas entre '+FECH.dataBR(minI)+' e '+FECH.dataBR(maxF)+'.'+sufStatus;
+}
+
+function renderTabela(lista, hoje){
+  var t='', admin=ehAdmin();
+  lista.forEach(function(f,i){
+    var st=f._st, id='fcd'+i, p=f._pago, di=diasInfo(f,hoje), un=unidadeDe(f.local);
+    var desc=descontoDe(f), resid=residualDe(f), b=f._baixa;
+    t+='<tr class="fc-row" onclick="fcToggleDet(\''+id+'\')">';
+    t+='<td><span class="fc-seta" id="s'+id+'">▸</span></td>';
+    t+='<td>'+esc(f.local)+'</td>';
+    t+='<td>'+esc(f.rotulo)+(f.fim>hoje?' <span class="fc-mut" style="font-size:10.5px" title="A janela ainda não terminou: o volume pode aumentar">(aberta)</span>':'')+'</td>';
+    t+='<td>'+FECH.dataBR(f.pagamento)+' <span class="fc-mut" style="font-size:10.5px">'+FECH.DIA_ABREV[FECH.diaSemana(f.pagamento)]+'</span>'+
+       (f.ajustado?' <span title="'+esc(f.motivoAjuste)+'" style="color:var(--yellow)">⚠</span>':'')+'</td>';
+    t+='<td class="fc-num">'+f._ex.viagens+'</td>';
+    t+='<td class="fc-num">'+qtd(f._ex.quantidade)+' <span class="fc-mut" style="font-size:10px">'+un+'</span></td>';
+    t+='<td class="fc-num">'+(f.preco!=null?brl(f.preco)
+        :'<span class="fc-act" style="color:var(--yellow)" title="Clique para cadastrar o preço deste local" onclick="event.stopPropagation();fcAbrirPreco(\''+esc(f.local)+'\')">sem preço →</span>')+'</td>';
+    t+='<td class="fc-num">'+(f._valor!=null?'<b>'+brl(f._valor)+'</b>':'<span class="fc-mut">—</span>')+'</td>';
+    t+='<td class="fc-num">'+(desc>0
+        ? '<span style="color:var(--yellow)" title="'+esc(MOTIVOS[b.motivo]||'')+'">-'+brl(desc)+'</span>'+
+          (b.motivo?' <span class="fc-mut" style="font-size:10.5px">'+esc(MOTIVO_CURTO[b.motivo]||b.motivo)+'</span>':'')
+        : '<span class="fc-mut">—</span>')+'</td>';
+    t+='<td><span class="fc-st '+st.k+'"><span class="fc-dot"></span>'+st.t+'</span></td>';
+    t+='<td class="fc-num" style="color:'+di.cor+'" title="'+esc(di.titulo)+'">'+di.txt+'</td>';
+    t+='<td>'+(p?FECH.dataBR(p.data):'<span class="fc-mut">—</span>')+'</td>';
+    t+='<td class="fc-num">'+(p
+        ? brl(p.valor)+(resid!=null?' <span style="color:var(--yellow)" title="Mesmo com o desconto lançado, sobrou '+(resid>0?'a mais':'a menos')+' de '+brl(Math.abs(resid))+'. Falta explicar essa parte.">⚠</span>':'')
+        : '<span class="fc-mut">—</span>')+'</td>';
+    t+='<td>'+(admin?'<span class="fc-act" title="'+(p?'Ver ou alterar o recebimento':'Lançar desconto ou pagamento')+'" onclick="event.stopPropagation();fcAbrirPago(\''+esc(chaveF(f))+'\')">'+(p?'🧾':'✅')+'</span>':'')+'</td>';
+    t+='</tr>';
+    t+='<tr class="fc-det" id="'+id+'" style="display:none"><td></td><td colspan="13">'+detalhe(f,hoje)+'</td></tr>';
+  });
+  el('fcTabela').innerHTML=
+    '<table class="fc-tbl"><thead><tr><th style="width:22px"></th><th>Local</th><th>Fechamento</th><th>Vencimento</th>'+
+    '<th class="fc-num">Viagens</th><th class="fc-num">Quantidade</th><th class="fc-num">Preço</th>'+
+    '<th class="fc-num">Valor previsto</th><th class="fc-num">Desconto</th><th>Status</th><th class="fc-num">Dias</th>'+
+    '<th>Recebido em</th><th class="fc-num">Valor recebido</th><th style="width:34px"></th></tr></thead><tbody>'+
+    (t||'<tr><td colspan="14" style="text-align:center;padding:26px;color:var(--text2)">Nenhum fechamento vence neste intervalo. Amplie as datas ou tire o filtro de status.</td></tr>')+
+    '</tbody></table>';
+  el('fcBadge').textContent=lista.length+' fechamento'+(lista.length===1?'':'s');
+}
+
+function detalhe(f,hoje){
+  var d='';
+  d+='<b>Janela de contagem:</b> '+FECH.dataBR(f.ini)+' a '+FECH.dataBR(f.fim)+
+     ' ('+(FECH.diasEntre(f.ini,f.fim)+1)+' dias), fechando em '+FECH.dataBR(f.fimFechamento)+'.';
+  if(f.fim!==f.fimFechamento) d+=' O dia seguinte ao fechamento entra nesta janela porque a regra manda anexar o dia solto.';
+  if(f.fim>hoje) d+=' <span style="color:var(--yellow)">A janela ainda não terminou, então o volume pode aumentar até lá.</span>';
+  d+='<br><b>Vencimento:</b> a regra dá '+FECH.dataBR(f.pagamentoCru)+' ('+FECH.DIA_NOME[FECH.diaSemana(f.pagamentoCru)]+')';
+  d+=f.ajustado ? ' → adiado para '+FECH.dataBR(f.pagamento)+' porque '+f.motivoAjuste+'.' : ' e é dia útil, então fica nessa data.';
+  d+='<br><b>Preço:</b> '+(f.preco!=null ? brl(f.preco)+' por '+unidadeDe(f.local)+' — vigente desde '+FECH.dataBR(f.precoVigenteDe)
+      : '<span style="color:var(--yellow)">nenhum preço cadastrado até a data de fechamento. O valor fica em branco de propósito, nunca R$ 0.</span>');
+  d+='<br><b>Regra aplicada:</b> a que vale desde '+FECH.dataBR(f.regraVigenteDe)+'.';
+  var desc=descontoDe(f);
+  if(desc>0 && f._valor!=null){
+    d+='<br><b>Desconto lançado:</b> '+brl(f._valor)+' − '+brl(desc)+' = <b>'+brl(liquidoDe(f))+'</b> a receber'+
+       ' ('+esc(MOTIVOS[f._baixa.motivo]||'motivo não informado')+', '+pct(desc/f._valor*100)+').';
+  }
+  if(f._pago){
+    var resid=residualDe(f), di=diasInfo(f,hoje);
+    d+='<br><b>Recebido:</b> '+FECH.dataBR(f._pago.data)+' — '+di.titulo+', '+brl(f._pago.valor);
+    if(resid!=null) d+='<br><b>Sobrou sem explicação:</b> <span style="color:var(--yellow)">'+(resid>0?'+':'')+brl(resid)+
+       '</span> — o recebido não bate nem com o previsto menos o desconto lançado.';
+  } else if(desc>0){
+    d+='<br><span class="fc-mut">Desconto lançado, pagamento ainda não. O fechamento segue '+
+       (f.pagamento<hoje?'atrasado':'a vencer')+' pelo valor já abatido.</span>';
+  }
+  if(f._baixa && f._baixa.obs) d+='<br><b>Observação:</b> '+esc(f._baixa.obs);
+  d+='<br><br>'+listaEntregas(f);
+  return d;
+}
+
+/* As entregas que formaram o fechamento, para bater contra o que o cliente
+   mandou. É o detalhe que o protótipo só prometia. */
+function listaEntregas(f){
+  var linhas=[];
+  (DB.cadastro||[]).forEach(function(r){
+    if(r['LOCAL DESCARGA']!==f.local) return;
+    var d=String(r.DATA||'').slice(0,10);
+    if(d<f.ini || d>f.fim) return;
+    linhas.push(r);
+  });
+  if(!linhas.length) return '<span class="fc-mut">Nenhuma entrega lançada nesta janela.</span>';
+  linhas.sort(function(a,b){ return String(a.DATA).localeCompare(String(b.DATA)); });
+  var h='<div class="fc-mut" style="margin-bottom:5px">Entregas deste fechamento ('+linhas.length+'):</div>';
+  h+='<table class="fc-sub"><thead><tr><th>Data</th><th>Placa</th><th>Motorista</th><th>Nota</th><th class="fc-num">Quantidade</th></tr></thead><tbody>';
+  linhas.forEach(function(r){
+    h+='<tr><td>'+FECH.dataBR(String(r.DATA).slice(0,10))+'</td><td>'+esc(r.PLACA||'—')+'</td>'+
+       '<td>'+esc(r.MOTORISTA||'—')+'</td><td>'+esc(r.NOTA||'—')+'</td>'+
+       '<td class="fc-num">'+qtd(num(r.QUANTIDADE)||0)+'</td></tr>';
+  });
+  h+='</tbody></table>';
+  return h;
+}
+
+function renderPagador(a){
+  var ls=Object.keys(a.porLocal).map(function(k){ return a.porLocal[k]; })
+          .filter(function(L){ return L.nPago>0; })
+          .sort(function(x,y){ return (y.somaAtraso/y.nPago)-(x.somaAtraso/x.nPago); });
+  var h='';
+  ls.forEach(function(L){
+    var prev=L.somaPrazoPrev/L.nPago, real=L.somaPrazoReal/L.nPago, atr=L.somaAtraso/L.nPago;
+    // Compara o recebido com o LÍQUIDO ESPERADO dos mesmos fechamentos (previsto
+    // menos desconto lançado). Comparar com L.faturado, que inclui o que ainda nem
+    // venceu, daria uma diferença enorme e falsa.
+    var dif=L.recebido-L.liquidoPago;
+    h+='<tr>';
+    h+='<td>'+esc(L.local)+'</td>';
+    h+='<td class="fc-num">'+L.nPago+'</td>';
+    h+='<td class="fc-num fc-mut">'+Math.round(prev)+' dias</td>';
+    h+='<td class="fc-num">'+Math.round(real)+' dias</td>';
+    h+='<td class="fc-num" style="color:'+(atr>2?'var(--red)':(atr>0.5?'var(--yellow)':'var(--green)'))+'">'+
+       (atr>0?'+':'')+atr.toFixed(1)+' dias</td>';
+    h+='<td class="fc-num">'+brl(L.liquidoPago)+'</td>';
+    h+='<td class="fc-num">'+brl(L.recebido)+'</td>';
+    h+='<td class="fc-num" style="color:'+(dif<-0.01?'var(--yellow)':'var(--text2)')+'">'+
+       ((dif>0?'+':'')+brl(dif)+(L.liquidoPago?' · '+pct(dif/L.liquidoPago*100):''))+'</td>';
+    h+='<td class="fc-num">'+(L.descUmidade>0.01?'<span style="color:var(--yellow)">'+brl(L.descUmidade)+'</span>':'<span class="fc-mut">—</span>')+'</td>';
+    h+='</tr>';
+  });
+  el('fcPagador').innerHTML=
+    '<table class="fc-tbl"><thead><tr><th>Local</th><th class="fc-num">Pagos</th><th class="fc-num">Prazo prometido</th>'+
+    '<th class="fc-num">Prazo real</th><th class="fc-num">Atraso médio</th><th class="fc-num">Líquido esperado</th>'+
+    '<th class="fc-num">Recebido</th><th class="fc-num">Diferença</th><th class="fc-num">Desc. umidade</th></tr></thead><tbody>'+
+    (h||'<tr><td colspan="9" style="text-align:center;padding:22px;color:var(--text2)">Nenhum pagamento registrado no período. Clique no ✅ de um fechamento para dar baixa.</td></tr>')+
+    '</tbody></table>';
+}
+
+function renderFeriados(de,ate){
+  if(!el('fcFeriados')) return;
+  var a1=+de.slice(0,4), a2=+ate.slice(0,4), h='', anos=[];
+  for(var y=a1;y<=a2 && y<a1+3;y++){ anos.push(y); FECH.feriados(y).forEach(function(f){
+    h+='<div>'+FECH.dataBR(f.data)+' <span class="fc-mut">'+FECH.DIA_ABREV[FECH.diaSemana(f.data)]+'</span> — '+esc(f.nome)+
+       (f.banco?' <span class="fc-mut" style="font-size:10.5px">(banco fechado)</span>':'')+'</div>';
+  }); }
+  el('fcAnoFer').textContent=anos.join(', ');
+  el('fcFeriados').innerHTML=h;
+}
+
+/* ============================================================
+   GRÁFICOS (Chart.js 4, o mesmo que o sistema já carrega)
+   Cor por PAPEL e não por ordem de série: azul = faturado, verde = recebido.
+   Verde e vermelho nunca no mesmo empilhamento (par indistinguível em
+   deuteranopia, medido com o validador de paleta).
+   ============================================================ */
+var _charts={};
+function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function corSuperficie(){ return cssVar('--surface')||'#161b22'; }
+function legenda(){
+  return {display:true, position:'bottom', align:'start',
+    labels:{color:cssVar('--text2'), usePointStyle:true, pointStyle:'circle', boxWidth:7, padding:14, font:{size:11}}};
+}
+/* A cor de um local é dele, não da posição que ele ocupa no gráfico: vem da
+   ordem alfabética dos locais cadastrados e não muda quando o filtro muda a
+   ordem ou tira alguém da tela. Do 7º local em diante a fatia é cinza e entra
+   em "Outros" — nunca uma cor nova gerada na hora. */
+var SLOTS=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17'];
+var CINZA='#8b949e';
+function slotDoLocal(l){ var i=locais().indexOf(l); return (i>=0 && i<SLOTS.length)?i:-1; }
+function corDoLocal(l){ var i=slotDoLocal(l); return i<0?CINZA:SLOTS[i]; }
+// Rótulo dentro da fatia: branco, menos no amarelo e no cinza, onde o branco some.
+function inkNaFatia(l){ var i=slotDoLocal(l); return (i===3 || i<0)?'#0b0b0b':'#ffffff'; }
+function destruir(id){ if(_charts[id]){ _charts[id].destroy(); delete _charts[id]; } }
+function vazio(boxId,msg){ el(boxId).innerHTML='<div class="fc-chart-vazio">'+msg+'</div>'; }
+function tela(boxId,canvasId){
+  var box=el(boxId);
+  if(!document.getElementById(canvasId)) box.innerHTML='<canvas id="'+canvasId+'"></canvas>';
+  return document.getElementById(canvasId).getContext('2d');
+}
+
+function desenharGraficos(a){
+  if(typeof Chart==='undefined') return;
+  graficoConcentracao(a);
+  graficoFaturadoRecebido(a);
+}
+
+function graficoConcentracao(a){
+  var ls=Object.keys(a.porLocal).map(function(k){ return a.porLocal[k]; })
+          .filter(function(L){ return L.faturado>0; })
+          .sort(function(x,y){ return y.faturado-x.faturado; });
+  destruir('fcCharConc');
+  if(ls.length<2){ vazio('fcBoxConc','O comparativo precisa de mais de um local com valor no período.'); el('fcBadgeConc').textContent=''; return; }
+  var vis=ls.filter(function(L){ return slotDoLocal(L.local)>=0; });
+  var resto=ls.filter(function(L){ return slotDoLocal(L.local)<0; });
+  var labels=vis.map(function(L){ return L.local; }), vals=vis.map(function(L){ return L.faturado; });
+  var cores=vis.map(function(L){ return corDoLocal(L.local); });
+  var inks=vis.map(function(L){ return inkNaFatia(L.local); });
+  if(resto.length){
+    labels.push('Outros ('+resto.length+')');
+    vals.push(resto.reduce(function(s,L){ return s+L.faturado; },0));
+    cores.push(CINZA); inks.push('#0b0b0b');
+  }
+  var total=vals.reduce(function(s,v){ return s+v; },0);
+  _charts.fcCharConc=new Chart(tela('fcBoxConc','fcCanvasConc'),{
+    type:'doughnut',
+    data:{labels:labels, datasets:[{data:vals, backgroundColor:cores, borderColor:corSuperficie(), borderWidth:2}]},
+    options:{maintainAspectRatio:false, responsive:true, cutout:'58%',
+      plugins:{legend:legenda(),
+        datalabels:{color:function(c){ return inks[c.dataIndex]; }, font:{size:11,weight:'600'},
+          formatter:function(v){ var p=v/total*100; return p>=7?p.toFixed(0)+'%':''; }},
+        tooltip:{callbacks:{label:function(c){ return c.label+': '+brl(c.parsed)+' ('+pct(c.parsed/total*100)+')'; }}}}}
+  });
+  el('fcBadgeConc').textContent='maior: '+pct(ls[0].faturado/total*100)+' em '+ls[0].local;
+}
+
+/* Faturado × Recebido: barras agrupadas, azul e verde (par que passa em todos
+   os testes de daltonismo). SÓ fechamentos pagos — a diferença entre as barras
+   é o desconto, e nada mais. Sem segundo eixo: a perda vai no selo e no hover. */
+function graficoFaturadoRecebido(a){
+  destruir('fcCharEvol');
+  var meses=Object.keys(a.porMes).sort().filter(function(m){ return a.porMes[m].faturadoPago>0; });
+  if(!meses.length){ vazio('fcBoxEvol','Nenhum fechamento pago no período. Dê baixa no ✅ da tabela para comparar faturado com recebido.'); el('fcBadgeEvol').textContent=''; return; }
+  var sup=corSuperficie();
+  _charts.fcCharEvol=new Chart(tela('fcBoxEvol','fcCanvasEvol'),{
+    type:'bar',
+    data:{labels:meses.map(mesRotulo), datasets:[
+      {label:'Faturado', data:meses.map(function(m){ return a.porMes[m].faturadoPago; }),
+       backgroundColor:'#257de0', borderColor:sup, borderWidth:2, borderRadius:4, borderSkipped:false, maxBarThickness:22},
+      {label:'Recebido', data:meses.map(function(m){ return a.porMes[m].recebido; }),
+       backgroundColor:'#0aac23', borderColor:sup, borderWidth:2, borderRadius:4, borderSkipped:false, maxBarThickness:22}
+    ]},
+    options:{maintainAspectRatio:false, responsive:true,
+      scales:{
+        x:{grid:{display:false}, ticks:{color:cssVar('--text2'), font:{size:10.5}}},
+        y:{grid:{color:cssVar('--border')}, border:{display:false},
+           ticks:{color:cssVar('--text2'), font:{size:10.5}, callback:function(v){ return brlCurto(v); }}}},
+      plugins:{legend:legenda(), datalabels:{display:false},
+        tooltip:{callbacks:{
+          label:function(c){ return c.dataset.label+': '+brl(c.parsed.y); },
+          footer:function(items){
+            var m=meses[items[0].dataIndex], d=a.porMes[m].desconto;
+            return d>0.01?('desconto no mês: '+brl(d)+' ('+pct(d/a.porMes[m].faturadoPago*100)+')'):'sem desconto no mês';
+          }}}}}
+  });
+  el('fcBadgeEvol').textContent=a.descTotal>0.01
+    ? brl(a.descTotal)+' de desconto ('+pct(a.descTotal/(a.recebido+a.descTotal)*100)+')'
+    : 'nenhum desconto no período';
+}
+
+/* ============================================================
+   CARDS DE REGRA E PREÇO
+   ============================================================ */
+function renderRegras(){
+  var h='', admin=ehAdmin(), rs=regras(), ps=precos();
+  locais().forEach(function(l){
+    var vs=FECH.versoesDoLocal(rs,l);
+    var pl=FECH.versoesDoLocal(ps,l);
+    h+='<div class="fc-regra-card">';
+    if(admin){
+      h+='<div class="fc-regra-acoes">'+
+         '<span class="fc-act" title="Editar regra" onclick="fcAbrirRegra(\''+esc(l)+'\')">✏️</span>'+
+         '<span class="fc-act" title="Preços" onclick="fcAbrirPreco(\''+esc(l)+'\')">💲</span>'+
+         '<span class="fc-act" title="Excluir regra deste local" onclick="fcExcluirLocal(\''+esc(l)+'\')">🗑️</span></div>';
+    }
+    h+='<div class="fc-regra-nome">'+esc(l)+' <span class="fc-badge" style="font-size:10px">'+unidadeDe(l)+'</span></div>';
+    if(!vs.length){
+      h+='<div class="fc-regra-desc" style="color:var(--yellow)">Sem regra de fechamento — as entregas deste local não entram em nenhum fechamento.</div>';
+    } else {
+      vs.forEach(function(r){
+        // Com mais de uma versão cada uma precisa do seu próprio lápis: o do
+        // cabeçalho abre sempre a mais recente, e aí não haveria como corrigir a
+        // antiga de quem trocou de modelo no meio do ano.
+        var acoes = (admin && vs.length>1)
+          ? '<span class="fc-act" title="Editar esta vers\u00e3o" onclick="fcAbrirRegra(\''+esc(l)+'\',\''+r.vigenteDe+'\')">\u270f\ufe0f</span>'+
+            '<span class="fc-act" title="Excluir s\u00f3 esta vers\u00e3o" onclick="fcExcluirVersao(\''+esc(l)+'\',\''+r.vigenteDe+'\')">\ud83d\uddd1\ufe0f</span>'
+          : '';
+        h+='<div class="fc-regra-desc">'+(vs.length>1?'<b>Desde '+FECH.dataBR(r.vigenteDe)+':</b> ':'')+esc(FECH.descreverRegra(r))+
+           (vs.length===1?'<br><span style="font-size:11px">Vale desde '+FECH.dataBR(r.vigenteDe)+'.</span>':'')+
+           (acoes?'<span class="fc-versao-acoes">'+acoes+'</span>':'')+'</div>';
+      });
+    }
+    h+='<div class="fc-mini-lbl">Preço por '+unidadeDe(l)+'</div>';
+    if(!pl.length) h+='<div class="fc-regra-desc" style="color:var(--yellow);margin:0 0 8px">Nenhum preço cadastrado — os fechamentos deste local ficam sem valor previsto.</div>';
+    else pl.forEach(function(p){
+      h+='<div class="fc-preco-linha"><span class="fc-mut">desde '+FECH.dataBR(p.vigenteDe)+'</span><b>'+brl(p.preco)+'</b></div>';
+    });
+    if(admin){
+      h+='<button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="fcAbrirPreco(\''+esc(l)+'\')">'+
+         (pl.length?'💲 Preços e reajustes':'➕ Cadastrar preço por '+unidadeDe(l))+'</button>';
+    }
+    h+='</div>';
+  });
+  el('fcRegraCards').innerHTML=h||'<div class="fc-mut" style="padding:18px">Nenhum local com regra cadastrada.</div>';
+}
+
+/* ============================================================
+   MODAL DE REGRA
+   ============================================================ */
+var _editLocal=null, _editId=null, _cortes=[];
+
+// vig opcional: abre essa versão da regra. Sem ele, abre a mais recente.
+function abrirRegra(local, vig){
+  if(!ehAdmin()){ showToast('Apenas ADMIN pode cadastrar regra',true); return; }
+  _editLocal=local||null;
+  var vs=local?FECH.versoesDoLocal(regras(),local):[];
+  var r=null;
+  if(vig) r=vs.filter(function(x){ return x.vigenteDe===vig; })[0]||null;
+  if(!r) r=vs.length?vs[vs.length-1]:null;
+  _editId=r?r._id:null;
+  el('fcRegraTitulo').textContent=local?('Regra de '+local):'Nova regra de local';
+  montarSelectLocal(local);
+  el('fcrVig').value=r?r.vigenteDe:(hojeISO().slice(0,4)+'-01-01');
+  var ciclo=r?r.ciclo:'mensal_dias';
+  document.querySelectorAll('[name=fcrciclo]').forEach(function(e){ e.checked=(e.value===ciclo); });
+  el('fcrDiaIni').value=String(r&&r.diaInicio!=null?r.diaInicio:1);
+  el('fcrDur').value=String(r&&r.diasDuracao?r.diasDuracao:7);
+  el('fcrAnexa').checked=!r||r.anexaDiasSoltos!==false;
+  var pt=(r&&r.pagTipo)||'dias_apos_fim';
+  document.querySelectorAll('[name=fcrpag]').forEach(function(e){ e.checked=(e.value===pt); });
+  el('fcrPagDias').value=(pt==='dias_apos_fim'&&r)?r.pagValor:2;
+  el('fcrPagSemana').value=String((pt==='proximo_dia_semana'&&r)?r.pagValor:4);
+  _cortes=(r&&r.cortes)?JSON.parse(JSON.stringify(r.cortes)):[{diaIni:1,diaFim:10,pagDia:20,pagMes:0}];
+  // O preço entra aqui porque é onde a pessoa procura: ela acabou de dizer como
+  // o cliente fecha e quer dizer quanto ele paga. Reajuste depois vai no botão
+  // Preços do card, que guarda o histórico.
+  var pv=(local&&r)?FECH.versoesDoLocal(precos(),local).filter(function(x){ return x.vigenteDe===r.vigenteDe; })[0]:null;
+  mascarar('fcrPreco',4,previaRegra);   // antes de preencher: o clone não leva o .value
+  el('fcrPreco').value=pv?paraCampo(pv.preco):'';
+  trocaUnidade(); trocaCiclo(); trocaPag(); renderCortes(); previaRegra();
+  el('fcRegraOverlay').classList.add('show');
+}
+function montarSelectLocal(atual){
+  var sel=el('fcrLocal');
+  var lista=(BASE.localDescarga||[]).slice().sort(function(a,b){ return String(a).localeCompare(String(b),'pt-BR'); });
+  if(atual && lista.indexOf(atual)<0) lista=lista.concat([atual]);
+  var h='<option value="">— escolha —</option>';
+  lista.forEach(function(l){ h+='<option value="'+esc(l)+'"'+(l===atual?' selected':'')+'>'+esc(l)+'</option>'; });
+  sel.innerHTML=h;
+  sel.disabled=!!atual;   // trocar o local de uma regra existente viraria órfão de preço e baixa
+}
+function fecharRegra(){ el('fcRegraOverlay').classList.remove('show'); _editLocal=null; _editId=null; }
+function cicloSel(){ var e=document.querySelector('[name=fcrciclo]:checked'); return e?e.value:'mensal_dias'; }
+function pagSel(){ var e=document.querySelector('[name=fcrpag]:checked'); return e?e.value:'dias_apos_fim'; }
+function trocaCiclo(){
+  var m=cicloSel()==='mensal_dias';
+  el('fcrBlocoMensal').style.display=m?'':'none';
+  el('fcrBlocoSemanal').style.display=m?'none':'';
+  previaRegra();
+}
+function trocaPag(){
+  var s=pagSel()==='proximo_dia_semana';
+  el('fcrPagSemanaBox').style.display=s?'':'none';
+  el('fcrPagDiasBox').style.display=s?'none':'';
+  previaRegra();
+}
+/* O rótulo do preço acompanha a unidade do local. Sem isso o campo diz só
+   "preço" e a pessoa não sabe por qual medida. */
+function trocaUnidade(){
+  var local=el('fcrLocal').value;
+  var u=local?unidadeDe(local):'TON';
+  el('fcrLblUni').textContent=u;
+  var pl=local?FECH.versoesDoLocal(precos(),local):[];
+  var e=el('fcrPrecoAjuda');
+  if(!pl.length){
+    e.innerHTML='Quanto este cliente paga por '+u+'. Sem preço, o fechamento aparece na tabela com "sem preço" e sem valor previsto.';
+  } else {
+    e.innerHTML='Já cadastrado: '+pl.map(function(p){ return brl(p.preco)+' desde '+FECH.dataBR(p.vigenteDe); }).join(' · ')+
+      '. Para um reajuste, use <b>💲 Preços</b> no card do local — lá o histórico fica guardado.';
+  }
+  previaRegra();
+}
+
+/* Monta a regra a partir do formulário e devolve {r, erro}. Sem diálogo nenhum:
+   a prévia chama isto a cada tecla, e salvarRegra reaproveita a mesma validação,
+   para a prévia nunca mostrar uma coisa e o salvar aceitar outra. */
+function regraDoForm(){
+  var local=el('fcrLocal').value;
+  var vig=el('fcrVig').value;
+  var r={local:local, vigenteDe:vig, ciclo:cicloSel()};
+  if(r.ciclo==='mensal_dias'){
+    r.cortes=_cortes.slice().sort(function(a,b){ return Number(a.diaIni)-Number(b.diaIni); });
+    for(var i=0;i<r.cortes.length;i++){
+      var c=r.cortes[i], ant=r.cortes[i-1];
+      if(!(Number(c.diaIni)>=1)) return {r:r, erro:'Tem corte sem o dia de início.'};
+      if(c.diaFim!=null && Number(c.diaFim)<Number(c.diaIni))
+        return {r:r, erro:'No corte que começa no dia '+c.diaIni+', o dia final é menor que o inicial.'};
+      if(i && ant.diaFim==null) return {r:r, erro:'Só o último corte pode terminar no "fim do mês".'};
+      if(i && ant.diaFim!=null && Number(c.diaIni)<=Number(ant.diaFim))
+        return {r:r, erro:'Os cortes se sobrepõem: o dia '+c.diaIni+' já está dentro do corte anterior.'};
+    }
+  } else {
+    r.diaInicio=Number(el('fcrDiaIni').value);
+    r.diasDuracao=Number(el('fcrDur').value);
+    r.anexaDiasSoltos=el('fcrAnexa').checked;
+    r.pagTipo=pagSel();
+    r.pagValor=(r.pagTipo==='proximo_dia_semana')?Number(el('fcrPagSemana').value):Number(el('fcrPagDias').value);
+    if(!(r.pagValor>=0)) return {r:r, erro:'Informe em quantos dias o cliente paga depois do fechamento.'};
+  }
+  if(!local) return {r:r, erro:'Escolha o local de descarga.'};
+  if(!vig) return {r:r, erro:'Informe a partir de que data a regra vale.'};
+  return {r:r, erro:''};
+}
+
+/* Dia do mês que não entra em corte nenhum é entrega que some do fechamento. O
+   caso mais fácil de cair nele é fixar 30 na última linha: em março o dia 31
+   fica órfão. Por isso a última linha deve terminar em "fim do mês". */
+function buracosDosCortes(cortes){
+  var avisos=[];
+  if(!cortes || !cortes.length) return avisos;
+  if(Number(cortes[0].diaIni)>1) avisos.push('Os dias 1 a '+(Number(cortes[0].diaIni)-1)+' do mês não entram em nenhum fechamento.');
+  for(var i=1;i<cortes.length;i++){
+    var fimAnt=cortes[i-1].diaFim, ini=Number(cortes[i].diaIni);
+    if(fimAnt!=null && ini>Number(fimAnt)+1) avisos.push('Os dias '+(Number(fimAnt)+1)+' a '+(ini-1)+' do mês não entram em nenhum fechamento.');
+  }
+  var ultimo=cortes[cortes.length-1];
+  if(ultimo.diaFim!=null && Number(ultimo.diaFim)<31){
+    avisos.push('A última linha para no dia '+ultimo.diaFim+'. Em mês com mais dias que isso, o que vier depois fica de fora. '+
+                'Escolha "fim do mês (28, 30 ou 31)" em "até o dia".');
+  }
+  return avisos;
+}
+
+/* A prévia é a explicação: em vez de descrever os campos, mostra os próximos
+   fechamentos com data de início, fim e vencimento, do jeito que vão aparecer
+   na tabela. */
+/* A data de vigência é o que separa uma versão da regra da seguinte, e isso não
+   é óbvio olhando um campo de data: quando o local já tem regra, a dica diz se
+   este salvar vai CORRIGIR a versão atual ou CRIAR outra. É a dúvida real de
+   quem mudou de modelo no meio do ano (mês inteiro até agosto, decêndio depois). */
+function dicaVigencia(){
+  var e=el('fcrVigDica'); if(!e) return;
+  var local=el('fcrLocal').value, vig=el('fcrVig').value;
+  var vs=local?FECH.versoesDoLocal(regras(),local):[];
+  if(!local){ e.innerHTML='Nenhum fechamento nasce antes desta data.'; return; }
+  if(!vs.length){
+    e.innerHTML='Nenhum fechamento nasce antes desta data. Coloque o dia em que este cliente passou a receber.';
+    return;
+  }
+  var mesma=vs.filter(function(x){ return x.vigenteDe===vig; });
+  var datas=vs.map(function(x){ return FECH.dataBR(x.vigenteDe); }).join(' · ');
+  if(mesma.length){
+    e.innerHTML='✏️ Vai <b>corrigir</b> a regra que já vale desde '+FECH.dataBR(vig)+
+      '. Para guardar a antiga e começar um modelo novo, mude esta data.'+
+      (vs.length>1?' <span class="fc-mut">Versões deste local: '+datas+'.</span>':'');
+  } else {
+    var ant=vs.filter(function(x){ return x.vigenteDe<vig; }).pop();
+    e.innerHTML='➕ Vai criar uma <b>versão nova</b>'+(ant?', e a de '+FECH.dataBR(ant.vigenteDe)+' continua valendo até a véspera':'')+
+      '. <span class="fc-mut">Versões deste local: '+datas+'.</span>';
+  }
+}
+
+function previaRegra(){
+  dicaVigencia();
+  var e=el('fcrPrevia'); if(!e) return;
+  var f=regraDoForm();
+  if(f.erro){ e.innerHTML='<div class="fc-previa-tit">Como vai ficar</div><div class="fc-previa-erro">⚠️ '+esc(f.erro)+'</div>'; return; }
+  var r=f.r;
+  var js=FECH.gerarLocal([r], [], r.local, r.vigenteDe, FECH.addDias(r.vigenteDe,100));
+  var h='<div class="fc-previa-tit">Como vai ficar</div><div class="fc-previa-frase">'+esc(FECH.descreverRegra(r))+'</div>';
+  if(!js.length){
+    h+='<div class="fc-previa-erro">Com esses dados não nasce nenhum fechamento. Confira os cortes.</div>';
+  } else {
+    h+='<table class="fc-previa-tbl"><thead><tr><th>Fechamento</th><th>Vence em</th></tr></thead><tbody>';
+    js.slice(0,4).forEach(function(j){
+      h+='<tr><td>'+FECH.dataBR(j.ini)+' a '+FECH.dataBR(j.fim)+'</td>'+
+         '<td>'+FECH.dataBR(j.pagamento)+' <span class="fc-mut">'+FECH.DIA_NOME[FECH.diaSemana(j.pagamento)].replace('-feira','')+'</span>'+
+         (j.ajustado?' <span style="color:var(--yellow);font-size:10.5px">adiado — '+esc(j.motivoAjuste)+'</span>':'')+'</td></tr>';
+    });
+    h+='</tbody></table>';
+    if(js[0].ini<r.vigenteDe){
+      h+='<div class="fc-previa-nota">O primeiro fechamento começa em '+FECH.dataBR(js[0].ini)+
+         ', antes da data de vigência, porque o período já estava correndo nessa data.</div>';
+    }
+    if(r.ciclo==='mensal_dias'){
+      buracosDosCortes(r.cortes).forEach(function(m){ h+='<div class="fc-previa-erro">⚠️ '+esc(m)+'</div>'; });
+    }
+    var pvF=num(el('fcrPreco').value);
+    var uF=r.local?unidadeDe(r.local):'TON';
+    if(pvF>0){
+      h+='<div class="fc-previa-nota">A '+brl(pvF)+' por '+uF+', cada fechamento vale essa tarifa vezes a quantidade entregue na janela.</div>';
+    } else if(r.local && !FECH.versoesDoLocal(precos(),r.local).length){
+      h+='<div class="fc-previa-erro">Falta o preço por '+uF+' (passo 4). Sem ele estes fechamentos nascem sem valor previsto.</div>';
+    }
+  }
+  e.innerHTML=h;
+}
+
+function renderCortes(){
+  var h='';
+  _cortes.forEach(function(c,i){
+    h+='<div class="fc-corte-row">'+
+      '<div class="fc-campo"><label>do dia</label><input type="number" min="1" max="31" value="'+c.diaIni+'" onchange="fcSetCorte('+i+',\'diaIni\',this.value)"></div>'+
+      '<div class="fc-campo"><label>até o dia</label><select onchange="fcSetCorte('+i+',\'diaFim\',this.value)">'+optDias(c.diaFim)+'</select></div>'+
+      '<div class="fc-campo"><label>paga dia</label><input type="number" min="1" max="31" value="'+c.pagDia+'" onchange="fcSetCorte('+i+',\'pagDia\',this.value)"></div>'+
+      '<div class="fc-campo"><label>no mês</label><select onchange="fcSetCorte('+i+',\'pagMes\',this.value)">'+
+        '<option value="0"'+(Number(c.pagMes)?'':' selected')+'>mesmo mês</option>'+
+        '<option value="1"'+(Number(c.pagMes)?' selected':'')+'>mês seguinte</option></select></div>'+
+      '<div class="fc-campo">'+(_cortes.length>1?'<span class="fc-act" title="Remover" onclick="fcDelCorte('+i+')">🗑️</span>':'')+'</div>'+
+    '</div>';
+  });
+  el('fcrCortes').innerHTML=h;
+}
+function optDias(sel){
+  var h='<option value="fim"'+(sel==null?' selected':'')+'>fim do mês (28, 30 ou 31)</option>';
+  for(var d=1;d<=31;d++) h+='<option value="'+d+'"'+(Number(sel)===d?' selected':'')+'>'+d+'</option>';
+  return h;
+}
+function setCorte(i,campo,v){ _cortes[i][campo]=(campo==='diaFim'&&v==='fim')?null:Number(v); previaRegra(); }
+function addCorte(){
+  var ult=_cortes[_cortes.length-1];
+  var ini=(ult.diaFim==null)?1:Math.min(31,Number(ult.diaFim)+1);
+  _cortes.push({diaIni:ini,diaFim:null,pagDia:10,pagMes:1}); renderCortes(); previaRegra();
+}
+function delCorte(i){ _cortes.splice(i,1); renderCortes(); previaRegra(); }
+
+function salvarRegra(){
+  if(!ehAdmin()){ showToast('Sem permissão',true); return; }
+  var f=regraDoForm();
+  if(f.erro){ showToast(f.erro,true); return; }
+  var r=f.r, local=r.local, vig=r.vigenteDe;
+  // Trava: vigência de uma versão NOVA não pode cair no meio de uma janela da
+  // versão anterior, senão nasce fechamento picotado.
+  var rs=regras();
+  var jaTem=FECH.versoesDoLocal(rs,local);
+  var mesma=jaTem.filter(function(x){ return x.vigenteDe===vig; });
+  if(jaTem.length && !mesma.length){
+    var chk=FECH.conferirVigencia(rs,local,vig,FECH.addDias(hojeISO(),365));
+    if(!chk.ok && !window.confirm(chk.msg+'\n\nSalvar assim mesmo?')) return;
+  }
+  var row={
+    local_descarga:local, vigente_de:vig, ciclo:r.ciclo,
+    dia_inicio:null, dias_duracao:null, anexa_dias_soltos:true, pag_tipo:null, pag_valor:null, cortes:null
+  };
+  if(r.ciclo==='mensal_dias'){ row.cortes=r.cortes; }
+  else {
+    row.dia_inicio=r.diaInicio; row.dias_duracao=r.diasDuracao;
+    row.anexa_dias_soltos=r.anexaDiasSoltos; row.pag_tipo=r.pagTipo; row.pag_valor=r.pagValor;
+  }
+  var preco=num(el('fcrPreco').value);
+  var btn=el('fcrSalvarBtn'); if(btn){ btn.disabled=true; btn.textContent='Salvando...'; }
+  var idExistente=mesma.length?mesma[0]._id:null;
+  var acao=idExistente?'updateRegraFechamento':'addRegraFechamento';
+  var payload=idExistente?{id:idExistente,row:row}:row;
+  saveToSheets(acao, payload, function(ok,res){
+    if(!ok){
+      if(btn){ btn.disabled=false; btn.textContent='💾 Salvar regra'; }
+      showToast('❌ Erro ao salvar: '+((res&&res.error)||'desconhecido'),true); return;
+    }
+    // Preço preenchido aqui vale a partir da mesma data da regra. Campo vazio
+    // não apaga nada: quem já tem histórico continua com ele.
+    if(preco>0){
+      saveToSheets('savePrecoDescarga', {local_descarga:local, vigente_de:vig, preco:preco}, function(ok2,res2){
+        if(btn){ btn.disabled=false; btn.textContent='💾 Salvar regra'; }
+        if(!ok2){ showToast('Regra salva, mas o preço falhou: '+((res2&&res2.error)||'erro'),true); }
+        else showToast('✅ Regra e preço salvos');
+        fecharRegra(); recarregar();
+      });
+    } else {
+      if(btn){ btn.disabled=false; btn.textContent='💾 Salvar regra'; }
+      showToast('✅ Regra salva');
+      fecharRegra(); recarregar();
+    }
+  });
+}
+
+function excluirVersao(l, vig){
+  if(!ehAdmin()){ showToast('Apenas ADMIN pode excluir',true); return; }
+  var vs=FECH.versoesDoLocal(regras(),l);
+  var r=vs.filter(function(x){ return x.vigenteDe===vig; })[0];
+  if(!r){ showToast('Versão não encontrada',true); return; }
+  if(vs.length===1){ excluirLocal(l); return; }
+  // Tirar uma versão do meio faz a anterior passar a valer o período dela: vale
+  // dizer isso antes, porque os fechamentos daquele trecho mudam de formato.
+  var ant=vs.filter(function(x){ return x.vigenteDe<vig; }).pop();
+  var msg='Excluir a versão que vale desde '+FECH.dataBR(vig)+' em '+l+'?\n\n';
+  msg += ant ? ('A partir daí volta a valer a regra de '+FECH.dataBR(ant.vigenteDe)+': "'+FECH.descreverRegra(ant)+'"')
+             : ('Esta é a versão mais antiga — as entregas antes de '+FECH.dataBR(vs[1].vigenteDe)+' deixam de ter fechamento.');
+  if(!window.confirm(msg)) return;
+  saveToSheets('deleteRegraFechamento', {id:r._id}, function(ok,res){
+    if(!ok){ showToast('❌ '+((res&&res.error)||'erro'),true); return; }
+    showToast('✅ Versão excluída'); recarregar();
+  });
+}
+function excluirLocal(l){
+  if(!ehAdmin()){ showToast('Apenas ADMIN pode excluir',true); return; }
+  var vs=FECH.versoesDoLocal(regras(),l);
+  if(!vs.length){ showToast('Este local não tem regra cadastrada',true); return; }
+  if(!window.confirm('Excluir '+vs.length+' versão(ões) da regra de '+l+'?\n\n'+
+     'Os preços e os pagamentos já lançados NÃO são apagados — sem a regra, só deixam de gerar fechamento.')) return;
+  var falta=vs.length, erro=null;
+  vs.forEach(function(r){
+    saveToSheets('deleteRegraFechamento', {id:r._id}, function(ok,res){
+      if(!ok) erro=(res&&res.error)||'erro';
+      if(--falta===0){
+        if(erro) showToast('❌ '+erro,true); else showToast('✅ Regra excluída');
+        recarregar();
+      }
+    });
+  });
+}
+
+/* ============================================================
+   MODAL DE PREÇOS
+   ============================================================ */
+var _precoLocal=null;
+function abrirPreco(l){
+  if(!ehAdmin()){ showToast('Apenas ADMIN pode cadastrar preço',true); return; }
+  _precoLocal=l;
+  el('fcPrecoTitulo').textContent='Preços de '+l+' (por '+unidadeDe(l)+')';
+  el('fcpVig').value=''; el('fcpValor').value='';
+  mascarar('fcpValor',4);
+  el('fcpAviso').innerHTML='';
+  renderPrecoLista();
+  el('fcPrecoOverlay').classList.add('show');
+}
+function fecharPreco(){ el('fcPrecoOverlay').classList.remove('show'); _precoLocal=null; }
+function renderPrecoLista(){
+  var pl=FECH.versoesDoLocal(precos(),_precoLocal), h='';
+  if(!pl.length) h='<div class="fc-mut" style="font-size:12.5px">Nenhum preço cadastrado ainda.</div>';
+  pl.forEach(function(p){
+    h+='<div class="fc-preco-linha" style="padding:7px 0"><span>desde <b>'+FECH.dataBR(p.vigenteDe)+'</b></span>'+
+       '<span><b>'+brl(p.preco)+'</b> <span class="fc-act" onclick="fcDelPreco(\''+p._id+'\')" title="Remover">🗑️</span></span></div>';
+  });
+  el('fcPrecoLista').innerHTML=h;
+}
+function salvarPreco(){
+  if(!ehAdmin()){ showToast('Sem permissão',true); return; }
+  var vig=el('fcpVig').value, v=num(el('fcpValor').value);
+  if(!vig || !(v>0)){ showToast('Informe a data de vigência e um preço maior que zero',true); return; }
+  var chk=FECH.conferirVigencia(regras(),_precoLocal,vig,FECH.addDias(hojeISO(),365));
+  if(!chk.ok){
+    el('fcpAviso').innerHTML='<div class="fc-previa-erro">⚠️ '+esc(chk.msg)+
+      '<br><br>O reajuste deve começar junto com um fechamento novo. Confirme a data com o cliente antes de salvar.</div>';
+    if(!window.confirm(chk.msg+'\n\nSalvar assim mesmo?')) return;
+  }
+  var btn=el('fcpSalvarBtn'); if(btn){ btn.disabled=true; btn.textContent='Salvando...'; }
+  saveToSheets('savePrecoDescarga', {local_descarga:_precoLocal, vigente_de:vig, preco:v}, function(ok,res){
+    if(btn){ btn.disabled=false; btn.textContent='➕ Adicionar preço'; }
+    if(!ok){ showToast('❌ Erro: '+((res&&res.error)||'desconhecido'),true); return; }
+    showToast('✅ Preço cadastrado');
+    el('fcpVig').value=''; el('fcpValor').value='';
+    recarregar(function(){ if(_precoLocal) renderPrecoLista(); });
+  });
+}
+function delPreco(id){
+  if(!ehAdmin()){ showToast('Sem permissão',true); return; }
+  if(!window.confirm('Remover este preço do histórico?\n\nOs fechamentos do período dele voltam a usar o preço anterior, ou ficam sem preço.')) return;
+  saveToSheets('deletePrecoDescarga', {id:id}, function(ok,res){
+    if(!ok){ showToast('❌ Erro: '+((res&&res.error)||'desconhecido'),true); return; }
+    showToast('✅ Preço removido');
+    recarregar(function(){ if(_precoLocal) renderPrecoLista(); });
+  });
+}
+
+/* ============================================================
+   MODAL DE DESCONTO E PAGAMENTO
+   Dois blocos independentes: tem cliente que avisa o desconto antes de pagar, e
+   até lá o "a receber" precisa já estar líquido.
+   ============================================================ */
+var _pagoChave=null, _pagoPrevisto=null, _pagoId=null;
+function acharPorChave(ch){
+  if(!_ultima) return null;
+  for(var i=0;i<_ultima.lista.length;i++){ if(chaveF(_ultima.lista[i])===ch) return _ultima.lista[i]; }
+  return null;
+}
+function abrirPago(ch){
+  if(!ehAdmin()){ showToast('Apenas ADMIN pode dar baixa',true); return; }
+  var f=acharPorChave(ch);
+  if(!f) return;
+  _pagoChave=ch; _pagoPrevisto=f._valor;
+  var b=baixaDe(f);
+  _pagoId=b?b.id:null;
+  el('fcPagoResumo').innerHTML=
+    '<b>'+esc(f.local)+'</b><br>Fechamento de '+FECH.dataBR(f.ini)+' a '+FECH.dataBR(f.fim)+
+    ', vencimento em <b>'+FECH.dataBR(f.pagamento)+'</b>.'+
+    (f._valor!=null?'<br>Valor previsto: <b>'+brl(f._valor)+'</b> ('+qtd(f._ex.quantidade)+' '+unidadeDe(f.local)+' × '+brl(f.preco)+').':
+      '<br><span style="color:var(--yellow)">Sem preço cadastrado para esta janela, então não há valor previsto para comparar.</span>');
+  mascarar('fcgDesconto',7,porDesconto); mascarar('fcgValor',7,porValor);   // antes de preencher
+  el('fcgDesconto').value=(b&&b.desconto>0)?paraCampo(b.desconto):'';
+  el('fcgMotivo').value=(b&&b.motivo)?b.motivo:'umidade';
+  el('fcgData').value=(b&&b.data)?b.data:'';
+  el('fcgValor').value=(b&&b.valor>0)?paraCampo(b.valor):'';
+  el('fcgObs').value=b?(b.obs||''):'';
+  el('fcgDesfazer').style.display=b?'':'none';
+  calcDiferenca();
+  el('fcPagoOverlay').classList.add('show');
+}
+function fecharPago(){ el('fcPagoOverlay').classList.remove('show'); _pagoChave=null; _pagoId=null; }
+
+/* Desconto e valor recebido são dois lados da mesma conta: previsto − desconto.
+   Mexer num preenche o outro, para você nunca ter que fazer a conta de cabeça. */
+function porDesconto(){
+  var desc=num(el('fcgDesconto').value);
+  if(_pagoPrevisto!=null && desc>=0) el('fcgValor').value=fmtCampo(_pagoPrevisto-desc);
+  calcDiferenca();
+}
+function porValor(){
+  var v=num(el('fcgValor').value);
+  if(_pagoPrevisto!=null && v>0) el('fcgDesconto').value=fmtCampo(_pagoPrevisto-v);
+  calcDiferenca();
+}
+function calcDiferenca(){
+  var e=el('fcgDiferenca');
+  if(_pagoPrevisto==null){ e.innerHTML=''; return; }
+  var desc=num(el('fcgDesconto').value)||0;
+  var v=num(el('fcgValor').value)||0;
+  var data=el('fcgData').value;
+  var motivo=el('fcgMotivo').value;
+  var liq=_pagoPrevisto-desc;
+  var h='';
+  if(desc>0){
+    h+='<div class="fc-previa-erro">⚠️ '+brl(_pagoPrevisto)+' − '+brl(desc)+' = <b>'+brl(liq)+'</b> a receber'+
+       ' ('+esc(MOTIVOS[motivo])+', '+pct(desc/_pagoPrevisto*100)+'). Soma no KPI de desconto.</div>';
+  } else if(desc<0){
+    h+='<div class="fc-previa-erro">ℹ️ O cliente pagou '+brl(-desc)+' <b>a mais</b> que o previsto. Confira o valor antes de salvar.</div>';
+  }
+  if(v>0 && Math.abs(v-liq)>=0.01){
+    h+='<div class="fc-previa-erro">⚠️ O valor recebido não bate com o previsto menos o desconto: sobra '+brl(Math.abs(v-liq))+' sem explicação.</div>';
+  }
+  if(!data && v>0) h+='<div class="fc-previa-erro">Falta a data do recebimento para marcar como pago.</div>';
+  if(data && !v)   h+='<div class="fc-previa-erro">Falta o valor recebido para marcar como pago.</div>';
+  if(!h && v>0)    h='<div class="fc-previa-ok">✓ Bate certinho com o previsto.</div>';
+  e.innerHTML=h;
+}
+function salvarPago(){
+  if(!ehAdmin()){ showToast('Sem permissão',true); return; }
+  var f=acharPorChave(_pagoChave);
+  if(!f){ showToast('Fechamento não encontrado',true); return; }
+  var data=el('fcgData').value;
+  var valor=num(el('fcgValor').value)||0;
+  var desc=num(el('fcgDesconto').value)||0;
+  var obs=el('fcgObs').value.trim();
+  // Pagamento é tudo ou nada: data sem valor (ou o contrário) deixaria o
+  // fechamento num estado que nenhuma coluna sabe mostrar — e o banco recusa.
+  if(data && !(valor>0)){ showToast('Informou a data do recebimento mas não o valor',true); return; }
+  if(!data && valor>0){ showToast('Informou o valor recebido mas não a data',true); return; }
+  if(desc<0){ showToast('O desconto não pode ser negativo',true); return; }
+  if(!data && !(valor>0) && !(desc>0)){ showToast('Não há nada para salvar: informe um desconto, um pagamento, ou os dois',true); return; }
+  var row={
+    local_descarga:f.local, data_ini:f.ini, data_fim:f.fim,
+    desconto:desc>0?desc:0,
+    motivo_desconto:desc>0?el('fcgMotivo').value:null,
+    data_pagamento:data||null,
+    valor_recebido:valor>0?valor:null,
+    observacao:obs||null
+  };
+  var btn=el('fcgSalvarBtn'); if(btn){ btn.disabled=true; btn.textContent='Salvando...'; }
+  saveToSheets('saveFechamento', {id:_pagoId, row:row}, function(ok,res){
+    if(btn){ btn.disabled=false; btn.textContent='💾 Salvar'; }
+    if(!ok){ showToast('❌ Erro ao salvar: '+((res&&res.error)||'desconhecido'),true); return; }
+    showToast('✅ Lançamento salvo');
+    fecharPago(); recarregar();
+  });
+}
+function desfazerPago(){
+  if(!ehAdmin()){ showToast('Sem permissão',true); return; }
+  if(!_pagoId){ fecharPago(); return; }
+  if(!window.confirm('Apagar o desconto e o pagamento deste fechamento? Ele volta ao valor cheio.')) return;
+  saveToSheets('deleteFechamento', {id:_pagoId}, function(ok,res){
+    if(!ok){ showToast('❌ Erro: '+((res&&res.error)||'desconhecido'),true); return; }
+    showToast('✅ Lançamento apagado');
+    fecharPago(); recarregar();
+  });
+}
+
+function toggleDet(id){
+  var r=el(id), s=el('s'+id);
+  var ab=r.style.display==='none';
+  r.style.display=ab?'table-row':'none';
+  s.style.transform=ab?'rotate(90deg)':'';
+}
+
+/* Recarrega do banco e redesenha, sem sair da sub-aba. */
+function recarregar(depois){
+  loadFromSheets(function(){
+    var pg=document.getElementById('pageContratos');
+    var vista=document.getElementById('ctrViewFech');
+    // Redesenha só se esta visão está aberta. Na de Metas não há o que atualizar
+    // aqui, e render() mexeria em elemento escondido à toa.
+    if(pg && pg.classList.contains('active') && vista && vista.style.display!=='none') render();
+    if(typeof depois==='function') depois();
+  });
+}
+
+/* Entrada da sub-aba. O try/catch é proposital: um erro aqui não pode derrubar
+   o carregamento do resto do sistema, que vive no mesmo index.html. */
+function buildFechamentos(){
+  try{
+    montarFiltros();
+    render();
+  }catch(e){
+    if(typeof showToast==='function') showToast('Erro ao montar Fechamentos: '+e.message,true);
+    if(window.console) console.error('[fechamentos]',e);
+  }
+}
+
+// ---- só isto sai para o window: o que o HTML chama ----
+window.buildFechamentos=buildFechamentos;
+window.fcRender=render;
+window.fcToggleDet=toggleDet;
+window.fcAbrirRegra=abrirRegra;
+window.fcFecharRegra=fecharRegra;
+window.fcSalvarRegra=salvarRegra;
+window.fcExcluirLocal=excluirLocal;
+window.fcExcluirVersao=excluirVersao;
+window.fcTrocaCiclo=trocaCiclo;
+window.fcTrocaPag=trocaPag;
+window.fcTrocaUnidade=trocaUnidade;
+window.fcPrevia=previaRegra;
+window.fcSetCorte=setCorte;
+window.fcAddCorte=addCorte;
+window.fcDelCorte=delCorte;
+window.fcAbrirPreco=abrirPreco;
+window.fcFecharPreco=fecharPreco;
+window.fcSalvarPreco=salvarPreco;
+window.fcDelPreco=delPreco;
+window.fcAbrirPago=abrirPago;
+window.fcFecharPago=fecharPago;
+window.fcSalvarPago=salvarPago;
+window.fcDesfazerPago=desfazerPago;
+window.fcPorDesconto=porDesconto;
+window.fcPorValor=porValor;
+window.fcCalcDif=calcDiferenca;
+// para o módulo do PDF, que é outro arquivo
+window.fcEstado=function(){ return {ultima:_ultima, charts:_charts, unidadeDe:unidadeDe,
+  diasInfo:diasInfo, descontoDe:descontoDe, MOTIVO_CURTO:MOTIVO_CURTO,
+  brl:brl, qtd:qtd, pct:pct, esc:esc}; };
+})();
+// ===== FIM MÓDULO FECHAMENTOS =====
+</script>
+<script>
+// ============================================================
+// ===== RELATÓRIO EM PDF — Fechamentos e Pagamentos ==========
+// Mesmo caminho de js/utils.js: monta um HTML limpo e abre a caixa de
+// impressão, onde a pessoa escolhe "Salvar como PDF". Mesma logo (PDF_LOGO do
+// utils), mesma família Barlow, mesmo cabeçalho.
+//
+// RETRATO, por decisão registrada: relatório novo nasce em retrato. Por isso a
+// tabela do papel tem 10 colunas e não as 13 da tela — status e dias viram uma
+// coluna, data e valor do recebimento viram outra.
+// ============================================================
+(function(){
+"use strict";
+// O módulo da tela expõe o que o relatório precisa; nada aqui remexe no estado.
+function E(){ return window.fcEstado(); }
+function unidadeDe(l){ return E().unidadeDe(l); }
+function diasInfo(f,hoje){ return E().diasInfo(f,hoje); }
+function descontoDe(f){ return E().descontoDe(f); }
+function brl(v){ return E().brl(v); }
+function qtd(v){ return E().qtd(v); }
+function pct(v){ return E().pct(v); }
+function esc(v){ return E().esc(v); }
+function MOTIVO_CURTO_DE(m){ return E().MOTIVO_CURTO[m]||m; }
+
+/* O CSS do papel. Documento à parte, então nada aqui conversa com o
+   css/styles.css do sistema: o relatório é branco, impresso. */
+function pdfCSS(){
+  var brd = '#cccccc';
+  var c = '';
+  c += '*{margin:0;padding:0;box-sizing:border-box}';
+  c += 'body{font-family:"Barlow",sans-serif;background:#ffffff;color:#111111;padding:20px 26px}';
+  c += '.pdf-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:2px solid ' + brd + ';margin-bottom:12px}';
+  c += '.pdf-marca{font-family:"Barlow Condensed",sans-serif;font-size:16px;font-weight:700;color:#1a4a2e;letter-spacing:.5px}';
+  c += '.pdf-sub{font-size:9px;color:#555555}';
+  c += '.pdf-tit{font-family:"Barlow Condensed",sans-serif;font-size:13px;font-weight:600}';
+  c += '.pdf-aviso{font-size:9px;color:#8a6d00;background:#fff8e1;border:1px solid #e8d79a;border-radius:6px;padding:6px 9px;margin-bottom:10px;line-height:1.5}';
+  c += '.pdf-filtros{font-size:10px;color:#555555;margin-bottom:10px;line-height:1.6}';
+  c += '.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:14px}';
+  c += '.kpi-card{background:#f8f9fa;border:1px solid ' + brd + ';border-radius:7px;padding:7px 9px;page-break-inside:avoid}';
+  c += '.kpi-label{font-size:7.5px;text-transform:uppercase;letter-spacing:.05em;color:#555555;margin-bottom:3px}';
+  c += '.kpi-value{font-family:"Barlow Condensed",sans-serif;font-size:17px;font-weight:700;line-height:1.1}';
+  c += '.kpi-sub{font-size:7.5px;color:#666666;margin-top:2px;line-height:1.35}';
+  c += '.sec{font-family:"Barlow Condensed",sans-serif;font-size:13px;font-weight:600;margin:14px 0 5px;page-break-after:avoid}';
+  c += '.sec-nota{font-size:8.5px;color:#666666;margin-bottom:5px;line-height:1.5}';
+  c += 'table{width:100%;border-collapse:collapse;font-size:8px}';
+  c += 'th{text-align:left;font-size:7px;text-transform:uppercase;letter-spacing:.04em;color:#555555;border-bottom:1px solid ' + brd + ';padding:4px 4px;font-weight:600}';
+  c += 'td{padding:3px 4px;border-bottom:1px solid #eeeeee;white-space:nowrap}';
+  c += 'td.q{white-space:normal;overflow-wrap:anywhere}';   // local é texto livre: pode quebrar
+  c += '.num{text-align:right;font-variant-numeric:tabular-nums}';
+  c += 'tfoot td{border-top:1.5px solid #999999;border-bottom:none;font-weight:700;padding-top:5px}';
+  c += 'tr{page-break-inside:avoid}';
+  c += 'thead{display:table-header-group}';
+  c += '.v{color:#1a7f2e}' + p + '.r{color:#b3261e}' + p + '.y{color:#8a6d00}' + p + '.m{color:#777777}';
+  c += '.graf-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-top:6px;page-break-inside:avoid}';
+  c += '.graf{border:1px solid ' + brd + ';border-radius:7px;padding:8px}';
+  c += '.graf h4{font-family:"Barlow Condensed",sans-serif;font-size:11px;font-weight:600;margin-bottom:5px}';
+  c += '.graf img{width:100%;height:auto;display:block}';
+  c += '.graf-falta{font-size:9px;color:#8a6d00;background:#fff8e1;border:1px dashed #e8d79a;border-radius:6px;padding:14px 10px;text-align:center;line-height:1.5}';
+  c += '.rodape{margin-top:14px;padding-top:7px;border-top:1px solid ' + brd + ';font-size:8px;color:#777777;line-height:1.6}';
+  return c;
+}
+
+/* Os gráficos do papel são os da tela, capturados como imagem.
+
+   Duas armadilhas, as duas já custaram um relatório sem gráfico nenhum:
+
+   1. TEMA. No escuro sairiam com texto claro sobre papel branco. Por isso a
+      captura acontece com o tema claro ligado por um instante, e volta.
+
+   2. ANIMAÇÃO. Recém-criado, o Chart.js NÃO pintou o canvas ainda: ele registra
+      a animação inicial e pinta no próximo quadro. Pior, enquanto houver animação
+      registrada, `render()` nem chama `draw()` — e `update('none')` sozinho não
+      resolve, porque não cancela as animações que já estavam na fila. O canvas
+      ficava em branco e o PNG saía transparente. Por isso: stop() para tirar da
+      fila, update('none') e draw() para pintar agora, e ainda uma conferência de
+      tamanho — PNG de canvas vazio é minúsculo — com nova tentativa no quadro
+      seguinte.
+
+   Devolve {cConc:..., cEvol:...} com a imagem, ou com o motivo da falta em
+   `erro`, que o papel imprime: gráfico sumido sem explicação foi o que deu
+   trabalho da primeira vez. */
+function quadro() {
+  return new Promise(function (ok) {
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(function () { setTimeout(ok, 0); });
+    else setTimeout(ok, 16);
+  });
+}
+
+async function capturarGrafico(id) {
+  var ch = E().charts[id];
+  if (!ch) return { erro: 'Este gráfico não está na tela com os filtros atuais.' };
+  for (var tentativa = 0; tentativa < 3; tentativa++) {
+    try {
+      ch.stop();              // tira da fila de animação
+      ch.update('none');      // recalcula sem animar
+      ch.draw();              // pinta AGORA, síncrono
+      var img = ch.canvas.toDataURL('image/png');
+      if (img && img.length > 5000) return { img: img };
+    } catch (e) {
+      return { erro: 'Não foi possível capturar o gráfico (' + (e && e.message ? e.message : e) + ').' };
+    }
+    await quadro();
+  }
+  return { erro: 'O gráfico ainda estava em branco na hora da captura.' };
+}
+
+async function pdfGraficos() {
+  if (typeof Chart === 'undefined') return { cConc: { erro: 'Biblioteca de gráficos não carregou.' },
+                                             cEvol: { erro: 'Biblioteca de gráficos não carregou.' } };
+  var out = {};
+  out.cConc = await capturarGrafico('fcCharConc');
+  out.cEvol = await capturarGrafico('fcCharEvol');
+  return out;
+}
+
+function pdfFiltrosTxt() {
+  var U = E().ultima;
+  var NOME = { atrasado: 'somente atrasados', vencer: 'somente a vencer', pago: 'somente pagos' };
+  return ['<b>Vencimento</b> de ' + FECH.dataBR(U.de) + ' a ' + FECH.dataBR(U.ate),
+          '<b>Local</b>: ' + (U.loc || 'todos'),
+          '<b>Status</b>: ' + (U.status ? NOME[U.status] : 'todos')].join(' &nbsp;·&nbsp; ');
+}
+
+/* Uma linha da tabela do papel. Junta o que na tela são duas colunas, para o
+   relatório caber em retrato. */
+function pdfLinha(f, hoje) {
+  var un = unidadeDe(f.local), di = diasInfo(f, hoje), st = f._st, p = f._pago;
+  var desc = descontoDe(f);
+  var cls = st.k === 'pago' ? 'v' : (st.k === 'atrasado' ? 'r' : 'm');
+  var t = '<tr>';
+  t += '<td class="q">' + esc(f.local) + '</td>';
+  t += '<td>' + esc(f.rotulo) + (f.fim > hoje ? ' (aberta)' : '') + '</td>';
+  t += '<td>' + FECH.dataBR(f.pagamento) + '</td>';
+  t += '<td class="num">' + f._ex.viagens + '</td>';
+  t += '<td class="num">' + qtd(f._ex.quantidade) + ' ' + un + '</td>';
+  t += '<td class="num">' + (f.preco != null ? brl(f.preco) : '<span class="y">sem preço</span>') + '</td>';
+  t += '<td class="num">' + (f._valor != null ? brl(f._valor) : '—') + '</td>';
+  t += '<td class="num">' + (desc > 0
+    ? '<span class="y">-' + brl(desc) + (f._baixa && f._baixa.motivo ? ' ' + MOTIVO_CURTO_DE(f._baixa.motivo) : '') + '</span>'
+    : '—') + '</td>';
+  t += '<td class="' + cls + '">' + st.t + (di.txt && di.txt !== '—' ? ' · ' + di.txt : '') + '</td>';
+  t += '<td class="num">' + (p ? FECH.dataBR(p.data) + '<br>' + brl(p.valor) : '—') + '</td>';
+  t += '</tr>';
+  return t;
+}
+
+/* O corpo do relatório, sem <html> em volta: serve tanto à janela nova quanto à
+   camada sobre a página. */
+async function pdfCorpo() {
+  var U = E().ultima;
+  var a = U.apur, lista = U.lista, hoje = U.hoje;
+  var agora = new Date();
+  var pmrPrev = a.nPrazo ? a.somaPrazoPrev / a.nPrazo : 0;
+  var pmrReal = a.nPrazo ? a.somaPrazoReal / a.nPrazo : 0;
+  var atrasoMedio = a.nPrazo ? a.somaAtraso / a.nPrazo : 0;
+
+  var h = '';
+  h += '<div class="pdf-header">';
+  h += '<div style="display:flex;align-items:center;gap:12px">';
+  h += '<img src="' + PDF_LOGO + '" style="height:40px;width:auto;object-fit:contain" alt="">';
+  h += '<div><div class="pdf-marca">BIOMASSA CHAPARINI</div><div class="pdf-sub">Sistema de Gestão de Frota</div></div></div>';
+  h += '<div style="text-align:right"><div class="pdf-tit">Fechamentos e Pagamentos</div>';
+  h += '<div class="pdf-sub" style="margin-top:2px">Gerado em ' + agora.toLocaleDateString('pt-BR') + ' às ' + agora.toLocaleTimeString('pt-BR') + '</div></div></div>';
+
+  h += '<div class="pdf-filtros"><b>Filtros aplicados:</b> ' + pdfFiltrosTxt() + '</div>';
+
+  // ---- KPIs, os mesmos cinco da tela ----
+  function card(l, v, s, c) {
+    return '<div class="kpi-card"><div class="kpi-label">' + l + '</div><div class="kpi-value ' + (c || '') + '">' + v + '</div><div class="kpi-sub">' + s + '</div></div>';
+  }
+  h += '<div class="kpi-row">';
+  h += card('Valor recebido', brl(a.recebido), a.nPago + ' pago' + (a.nPago === 1 ? '' : 's'), 'v');
+  h += card('Valor atrasado', brl(a.atrasado), a.nAtrasado + ' vencido' + (a.nAtrasado === 1 ? '' : 's'), 'r');
+  h += card('Valor a receber', brl(a.aReceber), a.nAReceber + ' no prazo', '');
+  h += card('Prazo médio', a.nPrazo ? Math.round(pmrReal) + ' dias' : '—',
+    a.nPrazo ? ('prometido ' + Math.round(pmrPrev) + ' · ' + (atrasoMedio >= 0 ? '+' : '') + atrasoMedio.toFixed(1) + ' de atraso') : 'sem pagamento', atrasoMedio > 2 ? 'y' : '');
+  h += card('Desconto de umidade', brl(a.descUmidade),
+    a.descTotal > 0.01 ? ('de ' + brl(a.descTotal) + ' no total') : 'nenhum lançado', 'y');
+  h += '</div>';
+
+  // ---- fechamentos ----
+  h += '<div class="sec">Fechamentos (' + lista.length + ')</div>';
+  h += '<div class="sec-nota">O intervalo acima recorta a <b>data de vencimento</b>. O período de entregas de cada linha ' +
+    'está na coluna Fechamento.</div>';
+  h += '<table><thead><tr>' +
+    '<th>Local</th><th>Fechamento</th><th>Vencimento</th><th class="num">Viag.</th><th class="num">Quantidade</th>' +
+    '<th class="num">Preço</th><th class="num">Valor previsto</th><th class="num">Desconto</th><th>Status</th>' +
+    '<th class="num">Recebido</th></tr></thead><tbody>';
+  if (!lista.length) {
+    h += '<tr><td colspan="10" style="text-align:center;padding:14px;color:#777">Nenhum fechamento vence neste intervalo.</td></tr>';
+  } else {
+    lista.forEach(function (f) { h += pdfLinha(f, hoje); });
+  }
+  h += '</tbody>';
+  if (lista.length) {
+    // Previsto soma TODOS os fechamentos; recebido, só os pagos. Somar as duas
+    // colunas lado a lado sem dizer isso faz parecer perda o que é só dinheiro
+    // no caminho — por isso a célula diz "(só os pagos)" e vem a composição abaixo.
+    h += '<tfoot><tr><td colspan="6">Total de ' + lista.length + ' fechamento' + (lista.length === 1 ? '' : 's') + '</td>' +
+      '<td class="num">' + brl(a.faturado) + '</td>' +
+      '<td class="num y">' + (a.descTotal > 0.01 ? '-' + brl(a.descTotal) : '—') + '</td>' +
+      '<td></td><td class="num v">' + brl(a.recebido) + '<br><span style="font-weight:400;font-size:7px;color:#666">só os pagos</span></td></tr></tfoot>';
+  }
+  h += '</table>';
+  if (lista.length) {
+    h += '<div class="sec-nota" style="margin-top:5px">Dos <b>' + brl(a.faturado) + '</b> previstos no período: ' +
+      '<span class="v"><b>' + brl(a.recebido) + '</b> já recebidos</span> · ' +
+      '<span class="r"><b>' + brl(a.atrasado) + '</b> atrasados</span> · ' +
+      '<b>' + brl(a.aReceber) + '</b> ainda no prazo' +
+      (a.descTotal > 0.01 ? ' · <span class="y"><b>' + brl(a.descTotal) + '</b> de desconto lançado</span>' : '') +
+      (a.semPreco ? ' · <span class="y">' + a.semPreco + ' sem preço cadastrado</span>' : '') +
+      '. Atrasado e a receber já estão líquidos do desconto.</div>';
+  }
+
+  // ---- quem paga bem e quem paga mal ----
+  var ls = Object.keys(a.porLocal).map(function (k) { return a.porLocal[k]; })
+    .filter(function (L) { return L.nPago > 0; })
+    .sort(function (x, y) { return (y.somaAtraso / y.nPago) - (x.somaAtraso / x.nPago); });
+  h += '<div class="sec">Quem paga bem e quem paga mal</div>';
+  h += '<div class="sec-nota">Ordenado do pior para o melhor pagador. O recebido é comparado com o líquido esperado ' +
+    '(previsto menos desconto lançado) dos mesmos fechamentos já pagos.</div>';
+  h += '<table><thead><tr><th>Local</th><th class="num">Pagos</th><th class="num">Prazo prometido</th>' +
+    '<th class="num">Prazo real</th><th class="num">Atraso médio</th><th class="num">Líquido esperado</th>' +
+    '<th class="num">Recebido</th><th class="num">Diferença</th><th class="num">Desc. umidade</th></tr></thead><tbody>';
+  if (!ls.length) {
+    h += '<tr><td colspan="9" style="text-align:center;padding:14px;color:#777">Nenhum pagamento registrado no período.</td></tr>';
+  } else {
+    ls.forEach(function (L) {
+      var prev = L.somaPrazoPrev / L.nPago, real = L.somaPrazoReal / L.nPago, atr = L.somaAtraso / L.nPago;
+      var dif = L.recebido - L.liquidoPago;
+      h += '<tr><td class="q">' + esc(L.local) + '</td>';
+      h += '<td class="num">' + L.nPago + '</td>';
+      h += '<td class="num m">' + Math.round(prev) + ' dias</td>';
+      h += '<td class="num">' + Math.round(real) + ' dias</td>';
+      h += '<td class="num ' + (atr > 2 ? 'r' : (atr > 0.5 ? 'y' : 'v')) + '">' + (atr > 0 ? '+' : '') + atr.toFixed(1) + ' dias</td>';
+      h += '<td class="num">' + (brl(L.liquidoPago)) + '</td>';
+      h += '<td class="num">' + (brl(L.recebido)) + '</td>';
+      h += '<td class="num ' + (dif < -0.01 ? 'y' : '') + '">' + ((dif > 0 ? '+' : '') + brl(dif)) + '</td>';
+      h += '<td class="num y">' + (L.descUmidade > 0.01 ? brl(L.descUmidade) : '—') + '</td></tr>';
+    });
+  }
+  h += '</tbody></table>';
+
+  // ---- gráficos ----
+  var g = await pdfGraficos();
+  function caixaGraf(tit, r) {
+    return '<div class="graf"><h4>' + tit + '</h4>' +
+      (r && r.img ? '<img src="' + r.img + '" alt="">'
+        : '<div class="graf-falta">' + esc((r && r.erro) || 'Gráfico indisponível.') + '</div>') + '</div>';
+  }
+  h += '<div class="sec">Gráficos</div><div class="graf-grid">';
+  h += caixaGraf('Comparativo entre locais', g.cConc);
+  h += caixaGraf('Faturado × Recebido', g.cEvol);
+  h += '</div>';
+
+  h += '<div class="rodape">Regras de fechamento e preços por local são cadastrados na própria aba. ' +
+    'Vencimento que cai em fim de semana ou feriado nacional é adiado para o próximo dia útil.</div>';
+  return h;
+}
+
+function pdfDocumento(corpo) {
+  var d = '<!DOCTYPE html><html><head><meta charset="UTF-8">';
+  d += '<title>Fechamentos e Pagamentos - Biomassa Chaparini</title>';
+  d += '<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">';
+  d += '<style>' + pdfCSS() + '@media print{body{padding:8px}@page{size:portrait;margin:12mm 8mm 10mm 8mm}}</style>';
+  d += '</head><body>' + corpo;
+  d += '<script>window.onload=function(){setTimeout(function(){window.print()},400)}<' + '/script>';
+  d += '</body></html>';
+  return d;
+}
+
+async function gerarPDF() {
+  var U = E().ultima;
+  if (!U || !U.lista) { showToast('Nada apurado ainda — ajuste os filtros', true); return; }
+  // A janela abre JÁ no clique: deixar para depois de montar o relatório faz o
+  // navegador bloquear o pop-up em silêncio. Mesmo cuidado do js/utils.js.
+  var w = window.open('', '_blank');
+  if (!w) { showToast('Seu navegador bloqueou a janela do PDF. Permita pop-ups para este site.', true); return; }
+  var corpo = await pdfCorpo();
+  w.document.write(pdfDocumento(corpo));
+  w.document.close();
+}
+
+window.fcGerarPDF = gerarPDF;
+})();
+// ===== FIM RELATÓRIO EM PDF =====
 </script>
 </body>
 </html>
