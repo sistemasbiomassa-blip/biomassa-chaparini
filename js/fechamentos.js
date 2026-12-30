@@ -484,8 +484,12 @@ function diasInfo(f, hoje){
     var a=FECH.diasEntre(f.pagamento,hoje);
     return {n:a, txt:'+'+a+' d', cor:'var(--red)', titulo:'atrasado há '+a+' dia(s)'};
   }
-  var falta=FECH.diasEntre(hoje,f.pagamento);
-  return {n:-falta, txt:'faltam '+falta, cor:'var(--text2)', titulo:'vence em '+falta+' dia(s)'};
+  var dias=FECH.diasEntre(hoje,f.pagamento);
+  // "faltam N" sem unidade colidia com a falta em REAIS do pagamento parcial:
+  // num fechamento Parcial que vence hoje a célula dizia "Parcial · faltam 0", e
+  // se lia como "falta zero a receber". Aqui a coluna é sempre de DIAS.
+  return {n:-dias, txt:(dias===0?'vence hoje':'em '+dias+' d'), cor:'var(--text2)',
+          titulo:(dias===0?'vence hoje':'vence em '+dias+' dia(s)')};
 }
 /* Recebido A MAIS do que o previsto menos o desconto lançado. O recebido a
    menos não entra aqui: virou o status Parcial, que já diz quanto falta. */
@@ -618,19 +622,31 @@ function render(){
   // O intervalo recorta a DATA DE VENCIMENTO. Gera de antes para não perder o
   // que fechou no mês passado e vence dentro do período.
   var desde=FECH.addDias(de, -maxAtrasoRegras());
-  var lista=FECH.gerar(rs, ps, alvo, desde, ate)
+  // Gera ALÉM do fim do intervalo de propósito. Entrega de dezembro com 19 dias
+  // de prazo vence em janeiro: sem isso ela some da tela sem dizer por quê, e
+  // parece que o sistema parou de gerar fechamento. O excedente não entra na
+  // lista — vira o aviso de fora do intervalo, logo abaixo.
+  var alem=FECH.addDias(ate, maxAtrasoRegras());
+  var bruta=FECH.gerar(rs, ps, alvo, desde, alem)
+               .filter(function(f){ return f.regraCiclo!=='diario' || entregas(f).viagens>0; });
+  var lista=bruta
                .filter(function(f){ return f.pagamento>=de && f.pagamento<=ate; })
                // No ciclo "a cada entrega" o dia sem viagem não é um fechamento vazio:
                // ele não é fechamento nenhum. O motor gera dia a dia porque não
                // conhece o Cadastro, e é aqui que o dia sem entrega cai fora. Nos
                // outros ciclos a janela existe mesmo vazia, e continua aparecendo.
-               .filter(function(f){ return f.regraCiclo!=='diario' || entregas(f).viagens>0; });
+               ;
+  // Só conta como "escondido" o que já tem entrega lançada: janela futura vazia
+  // não é novidade nenhuma e não deve virar aviso.
+  var foraDoFim=bruta.filter(function(f){
+    return f.pagamento>ate && entregas(f).viagens>0;
+  });
   // statusDe() não depende de nada que apurar() calcula, então dá para recortar
   // aqui e deixar KPIs, tabelas e gráficos todos sobre a mesma fatia.
   if(fStatus) lista=lista.filter(function(f){ return statusDe(f,hoje).k===fStatus; });
 
   var a=apurar(lista, hoje);
-  explicarFiltro(lista, de, ate, fStatus);
+  explicarFiltro(lista, de, ate, fStatus, foraDoFim);
 
   // ---- KPIs (os cinco pedidos) ----
   var pmrPrev=a.nPrazo?a.somaPrazoPrev/a.nPrazo:0, pmrReal=a.nPrazo?a.somaPrazoReal/a.nPrazo:0;
@@ -660,18 +676,42 @@ function render(){
 
 /* Diz em texto o que as datas recortaram: o intervalo é de vencimento, mas as
    entregas que o geraram são de outro período, e isso precisa estar na tela. */
-function explicarFiltro(lista, de, ate, fStatus){
+function explicarFiltro(lista, de, ate, fStatus, foraDoFim){
   var e=el('fcAviso'); if(!e) return;
   var NOME={atrasado:'atrasado', vencer:'a vencer', pago:'pago', parcial:'parcial'};
   var sufStatus=fStatus?(' Mostrando <b>só o que está '+NOME[fStatus]+'</b>, e os números do topo seguem esse recorte.'):'';
+  var h='';
   if(!lista.length){
-    e.innerHTML='Nenhum fechamento'+(fStatus?' '+NOME[fStatus]:'')+' vence entre '+FECH.dataBR(de)+' e '+FECH.dataBR(ate)+'.';
-    return;
+    h='Nenhum fechamento'+(fStatus?' '+NOME[fStatus]:'')+' vence entre '+FECH.dataBR(de)+' e '+FECH.dataBR(ate)+'.';
+  } else {
+    var minI=lista[0].ini, maxF=lista[0].fim;
+    lista.forEach(function(f){ if(f.ini<minI) minI=f.ini; if(f.fim>maxF) maxF=f.fim; });
+    h='📅 O intervalo filtra a <b>data de vencimento</b>: '+FECH.dataBR(de)+' a '+FECH.dataBR(ate)+
+      '. São entregas feitas entre '+FECH.dataBR(minI)+' e '+FECH.dataBR(maxF)+'.'+sufStatus;
   }
-  var minI=lista[0].ini, maxF=lista[0].fim;
-  lista.forEach(function(f){ if(f.ini<minI) minI=f.ini; if(f.fim>maxF) maxF=f.fim; });
-  e.innerHTML='📅 O intervalo filtra a <b>data de vencimento</b>: '+FECH.dataBR(de)+' a '+FECH.dataBR(ate)+
-    '. São entregas feitas entre '+FECH.dataBR(minI)+' e '+FECH.dataBR(maxF)+'.'+sufStatus;
+  e.innerHTML=h+avisoForaDoFim(foraDoFim, ate);
+}
+
+/* Entrega já feita cujo vencimento cai depois do fim do intervalo. Sem este
+   aviso a pessoa vê a lista parar numa semana qualquer e conclui que o sistema
+   deixou de gerar fechamento — quando na verdade o prazo jogou o vencimento
+   para o ano seguinte. */
+function avisoForaDoFim(fora, ate){
+  if(!fora || !fora.length) return '';
+  var maxPag=fora[0].pagamento, ult=fora[0].fim;
+  fora.forEach(function(f){ if(f.pagamento>maxPag) maxPag=f.pagamento; if(f.fim>ult) ult=f.fim; });
+  var n=fora.length;
+  return '<div class="fc-aviso-fora">⚠️ <b>'+n+' fechamento'+(n===1?'':'s')+' com entrega já lançada</b> '+
+    (n===1?'fica':'ficam')+' de fora deste intervalo: '+
+    (n===1?'vence':'o último vai até '+FECH.dataBR(ult)+' e vence')+
+    ' em '+FECH.dataBR(maxPag)+', depois de '+FECH.dataBR(ate)+'. '+
+    '<span class="fc-act" style="text-decoration:underline" onclick="fcAmpliar(\''+maxPag+'\')">'+
+    'Ampliar o intervalo até lá →</span></div>';
+}
+function ampliar(ateISO){
+  var e=el('fcAte'); if(!e) return;
+  e.value=ateISO;
+  render();
 }
 
 function renderTabela(lista, hoje){
@@ -1505,6 +1545,7 @@ function buildFechamentos(){
 // ---- só isto sai para o window: o que o HTML chama ----
 window.buildFechamentos=buildFechamentos;
 window.fcRender=render;
+window.fcAmpliar=ampliar;
 window.fcToggleDet=toggleDet;
 window.fcAbrirRegra=abrirRegra;
 window.fcFecharRegra=fecharRegra;

@@ -125,6 +125,9 @@ function pdfFiltrosTxt() {
 function pdfLinha(f, hoje) {
   var un = unidadeDe(f.local), di = diasInfo(f, hoje), st = f._st, p = f._pago;
   var desc = descontoDe(f);
+  // No papel a falta do parcial precisa estar ao lado do valor recebido: sem
+  // ela a linha diz "Parcial" e mostra um valor, sem dizer parcial de quanto.
+  var falta = (st.k === 'parcial') ? E().faltaDe(f) : null;
   var cls = st.k === 'pago' ? 'v' : (st.k === 'atrasado' ? 'r' : (st.k === 'parcial' ? 'y' : 'm'));
   var t = '<tr>';
   t += '<td class="q">' + esc(f.local) + '</td>';
@@ -138,7 +141,10 @@ function pdfLinha(f, hoje) {
     ? '<span class="y">-' + brl(desc) + (f._baixa && f._baixa.motivo ? ' ' + MOTIVO_CURTO_DE(f._baixa.motivo) : '') + '</span>'
     : '—') + '</td>';
   t += '<td class="' + cls + '">' + st.t + (di.txt && di.txt !== '—' ? ' · ' + di.txt : '') + '</td>';
-  t += '<td class="num">' + (p ? FECH.dataBR(p.data) + '<br>' + brl(p.valor) : '—') + '</td>';
+  t += '<td class="num">' + (p
+    ? FECH.dataBR(p.data) + '<br>' + brl(p.valor) +
+      (falta != null ? '<br><span class="y" style="font-size:7px">faltam ' + brl(falta) + '</span>' : '')
+    : '—') + '</td>';
   t += '</tr>';
   return t;
 }
