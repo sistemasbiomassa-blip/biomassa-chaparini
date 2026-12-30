@@ -431,13 +431,28 @@ function pagoDe(f){ var b=baixaDe(f); return (b && b.data && b.valor>0) ? b : nu
 function descontoDe(f){ var b=baixaDe(f); return (b && b.desconto>0) ? b.desconto : 0; }
 // O que você realmente espera receber: o previsto menos o desconto já conhecido.
 function liquidoDe(f){ if(f._valor==null) return null; return f._valor-descontoDe(f); }
+// Quanto ainda falta entrar: o líquido esperado menos o que já foi recebido.
+// É isto que separa um pagamento PARCIAL de um fechamento quitado. Sem preço
+// cadastrado devolve null — não dá para saber se falta alguma coisa.
+function faltaDe(f){
+  var liq=liquidoDe(f); if(liq==null) return null;
+  var p=pagoDe(f);
+  return liq-(p?p.valor:0);
+}
+function quitado(f){
+  var p=pagoDe(f); if(!p) return false;
+  var falta=faltaDe(f);
+  return !(falta!=null && falta>0.01);
+}
 function statusDe(f, hoje){
-  if(pagoDe(f)) return {k:'pago', t:'Pago'};
+  if(pagoDe(f)) return quitado(f) ? {k:'pago', t:'Pago'} : {k:'parcial', t:'Parcial'};
   if(f.pagamento<hoje) return {k:'atrasado', t:'Atrasado'};
   return {k:'vencer', t:'A vencer'};
 }
 function diasInfo(f, hoje){
-  var p=pagoDe(f);
+  // Só quem quitou tem "prazo de pagamento". Quem pagou parte e ainda deve
+  // continua somando atraso, que é o que de fato está acontecendo.
+  var p=quitado(f)?pagoDe(f):null;
   if(p){
     var d=FECH.diasEntre(f.pagamento,p.data);
     return {n:d, txt:(d>0?'+'+d+' d':(d<0?d+' d':'no prazo')),
@@ -451,13 +466,13 @@ function diasInfo(f, hoje){
   var falta=FECH.diasEntre(hoje,f.pagamento);
   return {n:-falta, txt:'faltam '+falta, cor:'var(--text2)', titulo:'vence em '+falta+' dia(s)'};
 }
-/* Residual: o que sobrou de diferença DEPOIS de considerar o desconto lançado.
-   Normalmente zero. Se não for, é sinal de que falta explicar alguma coisa. */
+/* Recebido A MAIS do que o previsto menos o desconto lançado. O recebido a
+   menos não entra aqui: virou o status Parcial, que já diz quanto falta. */
 function residualDe(f){
   var p=pagoDe(f), liq=liquidoDe(f);
   if(!p || liq==null) return null;
   var d=p.valor-liq;
-  return (Math.abs(d)<0.01)?null:d;
+  return (d>0.01)?d:null;
 }
 
 /* ============================================================
@@ -466,7 +481,7 @@ function residualDe(f){
 function apurar(lista, hoje){
   var a={
     recebido:0, atrasado:0, aReceber:0, faturado:0,
-    nPago:0, nAtrasado:0, nAReceber:0, semPreco:0,
+    nPago:0, nParcial:0, nAtrasado:0, nAReceber:0, semPreco:0, faltaParcial:0,
     porLocal:{}, porMes:{},
     descUmidade:0, descPeso:0, descOutro:0, descTotal:0,
     somaPrazoPrev:0, somaPrazoReal:0, somaAtraso:0, nPrazo:0
@@ -479,7 +494,7 @@ function apurar(lista, hoje){
     var b=baixaDe(f); f._baixa=b;
 
     var L=a.porLocal[f.local]||(a.porLocal[f.local]={local:f.local, faturado:0, quantidade:0,
-      recebido:0, nPago:0, liquidoPago:0, somaPrazoPrev:0, somaPrazoReal:0, somaAtraso:0,
+      recebido:0, nPago:0, nParcial:0, liquidoPago:0, somaPrazoPrev:0, somaPrazoReal:0, somaAtraso:0,
       atrasado:0, aReceber:0, descUmidade:0, desconto:0});
     L.quantidade+=ex.quantidade;
 
@@ -511,6 +526,17 @@ function apurar(lista, hoje){
       var prazoReal=FECH.diasEntre(f.fimFechamento,p.data);
       L.somaPrazoPrev+=prazoPrev; L.somaPrazoReal+=prazoReal; L.somaAtraso+=(prazoReal-prazoPrev);
       a.somaPrazoPrev+=prazoPrev; a.somaPrazoReal+=prazoReal; a.somaAtraso+=(prazoReal-prazoPrev); a.nPrazo++;
+    } else if(st.k==='parcial'){
+      // O que entrou é recebido de verdade e conta no KPI; só o que falta segue
+      // em cobrança. Fora do prazo médio e do faturado × recebido de propósito:
+      // a conta ainda não fechou, e medir prazo de quem não quitou daria um
+      // número otimista. A identidade do rodapé continua fechando, porque
+      // previsto = desconto + recebido + falta.
+      var falta=faltaDe(f);
+      a.recebido+=p.valor; L.recebido+=p.valor;
+      a.nParcial++; L.nParcial++; a.faltaParcial+=falta;
+      if(f.pagamento<hoje){ a.atrasado+=falta; a.nAtrasado++; L.atrasado+=falta; }
+      else { a.aReceber+=falta; a.nAReceber++; L.aReceber+=falta; }
     } else if(st.k==='atrasado'){
       // Atrasado e a receber usam o LÍQUIDO: se o cliente já avisou que vai
       // descontar, cobrar o valor cheio é se enganar.
@@ -585,7 +611,8 @@ function render(){
   var atrasoMedio=a.nPrazo?a.somaAtraso/a.nPrazo:0;
   var h='';
   h+=kpi('Valor recebido', brl(a.recebido),
-         a.nPago+' fechamento'+(a.nPago===1?'':'s')+' pago'+(a.nPago===1?'':'s'),'green');
+         a.nPago+' fechamento'+(a.nPago===1?'':'s')+' pago'+(a.nPago===1?'':'s')+
+         (a.nParcial?' + '+a.nParcial+' parcial'+(a.nParcial===1?'':'is')+' ('+brl(a.faltaParcial)+' a completar)':''),'green');
   h+=kpi('Valor atrasado', brl(a.atrasado),
          a.nAtrasado+' fechamento'+(a.nAtrasado===1?'':'s')+' com vencimento passado','red');
   h+=kpi('Valor a receber', brl(a.aReceber),
@@ -609,7 +636,7 @@ function render(){
    entregas que o geraram são de outro período, e isso precisa estar na tela. */
 function explicarFiltro(lista, de, ate, fStatus){
   var e=el('fcAviso'); if(!e) return;
-  var NOME={atrasado:'atrasado', vencer:'a vencer', pago:'pago'};
+  var NOME={atrasado:'atrasado', vencer:'a vencer', pago:'pago', parcial:'parcial'};
   var sufStatus=fStatus?(' Mostrando <b>só o que está '+NOME[fStatus]+'</b>, e os números do topo seguem esse recorte.'):'';
   if(!lista.length){
     e.innerHTML='Nenhum fechamento'+(fStatus?' '+NOME[fStatus]:'')+' vence entre '+FECH.dataBR(de)+' e '+FECH.dataBR(ate)+'.';
@@ -645,7 +672,8 @@ function renderTabela(lista, hoje){
     t+='<td class="fc-num" style="color:'+di.cor+'" title="'+esc(di.titulo)+'">'+di.txt+'</td>';
     t+='<td>'+(p?FECH.dataBR(p.data):'<span class="fc-mut">—</span>')+'</td>';
     t+='<td class="fc-num">'+(p
-        ? brl(p.valor)+(resid!=null?' <span style="color:var(--yellow)" title="Mesmo com o desconto lançado, sobrou '+(resid>0?'a mais':'a menos')+' de '+brl(Math.abs(resid))+'. Falta explicar essa parte.">⚠</span>':'')
+        ? brl(p.valor)+(resid!=null?' <span style="color:var(--yellow)" title="O cliente pagou '+brl(resid)+' a mais que o previsto menos o desconto. Confira.">⚠</span>':'')+
+          (st.k==='parcial'?'<br><span style="color:var(--yellow);font-size:10.5px" title="Esta parte ainda não entrou e continua sendo cobrada">falta '+brl(faltaDe(f))+'</span>':'')
         : '<span class="fc-mut">—</span>')+'</td>';
     t+='<td>'+(admin?'<span class="fc-act" title="'+(p?'Ver ou alterar o recebimento':'Lançar desconto ou pagamento')+'" onclick="event.stopPropagation();fcAbrirPago(\''+esc(chaveF(f))+'\')">'+(p?'🧾':'✅')+'</span>':'')+'</td>';
     t+='</tr>';
@@ -680,8 +708,15 @@ function detalhe(f,hoje){
   if(f._pago){
     var resid=residualDe(f), di=diasInfo(f,hoje);
     d+='<br><b>Recebido:</b> '+FECH.dataBR(f._pago.data)+' — '+di.titulo+', '+brl(f._pago.valor);
-    if(resid!=null) d+='<br><b>Sobrou sem explicação:</b> <span style="color:var(--yellow)">'+(resid>0?'+':'')+brl(resid)+
-       '</span> — o recebido não bate nem com o previsto menos o desconto lançado.';
+    if(f._st.k==='parcial'){
+      var fa=faltaDe(f), lq=liquidoDe(f);
+      d+='<br><b>Pagamento parcial:</b> <span style="color:var(--yellow)">faltam '+brl(fa)+'</span> de '+brl(lq)+
+         ' ('+pct(fa/lq*100)+' do líquido). Esse valor continua em <b>'+
+         (f.pagamento<hoje?'atrasado':'a receber')+'</b>, e a data acima é a do último depósito.'+
+         ' Quando o resto entrar, reabra e troque o valor recebido pelo total.';
+    }
+    if(resid!=null) d+='<br><b>Pagou a mais:</b> <span style="color:var(--yellow)">+'+brl(resid)+
+       '</span> — entrou mais do que o previsto menos o desconto lançado.';
   } else if(desc>0){
     d+='<br><span class="fc-mut">Desconto lançado, pagamento ainda não. O fechamento segue '+
        (f.pagamento<hoje?'atrasado':'a vencer')+' pelo valor já abatido.</span>';
@@ -1268,7 +1303,7 @@ function delPreco(id){
    Dois blocos independentes: tem cliente que avisa o desconto antes de pagar, e
    até lá o "a receber" precisa já estar líquido.
    ============================================================ */
-var _pagoChave=null, _pagoPrevisto=null, _pagoId=null;
+var _pagoChave=null, _pagoPrevisto=null, _pagoId=null, _pagoVenceu=false;
 function acharPorChave(ch){
   if(!_ultima) return null;
   for(var i=0;i<_ultima.lista.length;i++){ if(chaveF(_ultima.lista[i])===ch) return _ultima.lista[i]; }
@@ -1278,7 +1313,7 @@ function abrirPago(ch){
   if(!ehAdmin()){ showToast('Apenas ADMIN pode dar baixa',true); return; }
   var f=acharPorChave(ch);
   if(!f) return;
-  _pagoChave=ch; _pagoPrevisto=f._valor;
+  _pagoChave=ch; _pagoPrevisto=f._valor; _pagoVenceu=(f.pagamento<hojeISO());
   var b=baixaDe(f);
   _pagoId=b?b.id:null;
   el('fcPagoResumo').innerHTML=
@@ -1306,9 +1341,20 @@ function porDesconto(){
   calcDiferenca();
 }
 function porValor(){
-  var v=num(el('fcgValor').value);
-  if(_pagoPrevisto!=null && v>0) el('fcgDesconto').value=fmtCampo(_pagoPrevisto-v);
+  // Não preenche mais o desconto sozinho. Receber menos que o previsto pode ser
+  // desconto do cliente OU parcela que ainda vai entrar, e só quem lança sabe
+  // qual é — decidir por ele transformava pendência em perda.
   calcDiferenca();
+}
+/* Caminho de quem sabe que o resto não vem mais: joga a diferença no desconto. */
+function comoDesconto(){
+  var v=num(el('fcgValor').value)||0;
+  if(_pagoPrevisto==null || !(v>0)) return;
+  var d=_pagoPrevisto-v;
+  if(d<=0.01){ showToast('Não há diferença para lançar como desconto',true); return; }
+  el('fcgDesconto').value=fmtCampo(d);
+  calcDiferenca();
+  var m=el('fcgMotivo'); if(m){ m.focus(); }
 }
 function calcDiferenca(){
   var e=el('fcgDiferenca');
@@ -1325,12 +1371,18 @@ function calcDiferenca(){
   } else if(desc<0){
     h+='<div class="fc-previa-erro">ℹ️ O cliente pagou '+brl(-desc)+' <b>a mais</b> que o previsto. Confira o valor antes de salvar.</div>';
   }
-  if(v>0 && Math.abs(v-liq)>=0.01){
-    h+='<div class="fc-previa-erro">⚠️ O valor recebido não bate com o previsto menos o desconto: sobra '+brl(Math.abs(v-liq))+' sem explicação.</div>';
+  var falta=liq-v;
+  if(v>0 && falta>0.01){
+    h+='<div class="fc-previa-erro">⚠️ Recebido <b>'+brl(v)+'</b> de '+brl(liq)+': <b>faltam '+brl(falta)+'</b>.'+
+       ' O fechamento fica <b>Parcial</b> e esse valor continua em '+(_pagoVenceu?'<b>atrasado</b>':'<b>a receber</b>')+
+       ', não some da cobrança.<br><span class="fc-act" style="text-decoration:underline" '+
+       'onclick="fcComoDesconto()">Não vou receber o resto — lançar como desconto →</span></div>';
+  } else if(v>0 && falta<-0.01){
+    h+='<div class="fc-previa-erro">ℹ️ O cliente pagou '+brl(-falta)+' <b>a mais</b> que o esperado. Confira antes de salvar.</div>';
   }
-  if(!data && v>0) h+='<div class="fc-previa-erro">Falta a data do recebimento para marcar como pago.</div>';
+  if(!data && v>0) h+='<div class="fc-previa-erro">Falta a data do recebimento. Num pagamento parcelado, use a data do último depósito.</div>';
   if(data && !v)   h+='<div class="fc-previa-erro">Falta o valor recebido para marcar como pago.</div>';
-  if(!h && v>0)    h='<div class="fc-previa-ok">✓ Bate certinho com o previsto.</div>';
+  if(!h && v>0)    h='<div class="fc-previa-ok">✓ Quitado: bate certinho com o previsto.</div>';
   e.innerHTML=h;
 }
 function salvarPago(){
@@ -1431,10 +1483,11 @@ window.fcSalvarPago=salvarPago;
 window.fcDesfazerPago=desfazerPago;
 window.fcPorDesconto=porDesconto;
 window.fcPorValor=porValor;
+window.fcComoDesconto=comoDesconto;
 window.fcCalcDif=calcDiferenca;
 // para o módulo do PDF, que é outro arquivo
 window.fcEstado=function(){ return {ultima:_ultima, charts:_charts, unidadeDe:unidadeDe,
-  diasInfo:diasInfo, descontoDe:descontoDe, MOTIVO_CURTO:MOTIVO_CURTO,
+  diasInfo:diasInfo, descontoDe:descontoDe, faltaDe:faltaDe, MOTIVO_CURTO:MOTIVO_CURTO,
   brl:brl, qtd:qtd, pct:pct, esc:esc}; };
 })();
 // ===== FIM MÓDULO FECHAMENTOS =====

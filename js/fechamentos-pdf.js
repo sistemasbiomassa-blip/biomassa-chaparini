@@ -114,7 +114,7 @@ async function pdfGraficos() {
 
 function pdfFiltrosTxt() {
   var U = E().ultima;
-  var NOME = { atrasado: 'somente atrasados', vencer: 'somente a vencer', pago: 'somente pagos' };
+  var NOME = { atrasado: 'somente atrasados', vencer: 'somente a vencer', pago: 'somente pagos', parcial: 'somente parciais' };
   return ['<b>Vencimento</b> de ' + FECH.dataBR(U.de) + ' a ' + FECH.dataBR(U.ate),
           '<b>Local</b>: ' + (U.loc || 'todos'),
           '<b>Status</b>: ' + (U.status ? NOME[U.status] : 'todos')].join(' &nbsp;·&nbsp; ');
@@ -125,7 +125,7 @@ function pdfFiltrosTxt() {
 function pdfLinha(f, hoje) {
   var un = unidadeDe(f.local), di = diasInfo(f, hoje), st = f._st, p = f._pago;
   var desc = descontoDe(f);
-  var cls = st.k === 'pago' ? 'v' : (st.k === 'atrasado' ? 'r' : 'm');
+  var cls = st.k === 'pago' ? 'v' : (st.k === 'atrasado' ? 'r' : (st.k === 'parcial' ? 'y' : 'm'));
   var t = '<tr>';
   t += '<td class="q">' + esc(f.local) + '</td>';
   t += '<td>' + esc(f.rotulo) + (f.fim > hoje ? ' (aberta)' : '') + '</td>';
@@ -168,7 +168,8 @@ async function pdfCorpo() {
     return '<div class="kpi-card"><div class="kpi-label">' + l + '</div><div class="kpi-value ' + (c || '') + '">' + v + '</div><div class="kpi-sub">' + s + '</div></div>';
   }
   h += '<div class="kpi-row">';
-  h += card('Valor recebido', brl(a.recebido), a.nPago + ' pago' + (a.nPago === 1 ? '' : 's'), 'v');
+  h += card('Valor recebido', brl(a.recebido), a.nPago + ' pago' + (a.nPago === 1 ? '' : 's') +
+    (a.nParcial ? ' + ' + a.nParcial + ' parcial' + (a.nParcial === 1 ? '' : 'is') : ''), 'v');
   h += card('Valor atrasado', brl(a.atrasado), a.nAtrasado + ' vencido' + (a.nAtrasado === 1 ? '' : 's'), 'r');
   h += card('Valor a receber', brl(a.aReceber), a.nAReceber + ' no prazo', '');
   h += card('Prazo médio', a.nPrazo ? Math.round(pmrReal) + ' dias' : '—',
@@ -198,7 +199,7 @@ async function pdfCorpo() {
     h += '<tfoot><tr><td colspan="6">Total de ' + lista.length + ' fechamento' + (lista.length === 1 ? '' : 's') + '</td>' +
       '<td class="num">' + brl(a.faturado) + '</td>' +
       '<td class="num y">' + (a.descTotal > 0.01 ? '-' + brl(a.descTotal) : '—') + '</td>' +
-      '<td></td><td class="num v">' + brl(a.recebido) + '<br><span style="font-weight:400;font-size:7px;color:#666">só os pagos</span></td></tr></tfoot>';
+      '<td></td><td class="num v">' + brl(a.recebido) + '<br><span style="font-weight:400;font-size:7px;color:#666">pagos e parciais</span></td></tr></tfoot>';
   }
   h += '</table>';
   if (lista.length) {
@@ -206,6 +207,7 @@ async function pdfCorpo() {
       '<span class="v"><b>' + brl(a.recebido) + '</b> já recebidos</span> · ' +
       '<span class="r"><b>' + brl(a.atrasado) + '</b> atrasados</span> · ' +
       '<b>' + brl(a.aReceber) + '</b> ainda no prazo' +
+      (a.nParcial ? ' · <span class="y">' + brl(a.faltaParcial) + ' a completar em ' + a.nParcial + ' pagamento' + (a.nParcial === 1 ? '' : 's') + ' parcia' + (a.nParcial === 1 ? 'l' : 'is') + '</span>' : '') +
       (a.descTotal > 0.01 ? ' · <span class="y"><b>' + brl(a.descTotal) + '</b> de desconto lançado</span>' : '') +
       (a.semPreco ? ' · <span class="y">' + a.semPreco + ' sem preço cadastrado</span>' : '') +
       '. Atrasado e a receber já estão líquidos do desconto.</div>';

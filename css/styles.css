@@ -734,6 +734,7 @@ table.fc-sub .fc-num{text-align:right}
 .fc-st.pago{background:rgba(46,160,67,.12);color:var(--green)}
 .fc-st.atrasado{background:rgba(248,81,73,.12);color:var(--red)}
 .fc-st.vencer{background:rgba(0,180,216,.12);color:var(--accent)}
+.fc-st.parcial{background:rgba(210,153,34,.16);color:var(--yellow)}
 
 /* Os dois gráficos lado a lado: a rosca é quadrada e cabe estreita, as barras
    por mês precisam de largura. minmax(0,...) e não só 1fr porque sem ele o
