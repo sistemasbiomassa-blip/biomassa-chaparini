@@ -140,6 +140,19 @@ function janelasSemanal(regra, de, ate){
   }
   return out.filter(function(j){ return j.fim>=de; });
 }
+/* Cada ENTREGA é um fechamento: a janela é de um dia só. O motor não conhece as
+   entregas, então gera um dia por dia do período; quem chama descarta os dias sem
+   entrega, que nesse ciclo simplesmente não são fechamento nenhum. */
+function janelasDiarias(regra, de, ate){
+  var ini=regra.vigenteDe;
+  if(ini<de) ini=de;            // nada antes da vigência, nada antes do pedido
+  var out=[];
+  while(ini<=ate){
+    out.push({ini:ini, fim:ini, fimFechamento:ini});
+    ini=addDias(ini,1);
+  }
+  return out;
+}
 // Mensal por cortes de dia: 01-10 / 11-20 / 21-fim. diaFim null = fim do mês.
 function janelasMensal(regra, de, ate){
   var cortes=(regra.cortes||[]).slice().sort(function(a,b){ return a.diaIni-b.diaIni; });
@@ -198,7 +211,8 @@ function gerarLocal(regras, precos, local, de, ate, extras){
     if(limite>ate) limite=ate;
     if(limite<de && !prox) return;
     var js=(regra.ciclo==='mensal_dias') ? janelasMensal(regra, de, limite)
-                                         : janelasSemanal(regra, de, limite);
+         : (regra.ciclo==='diario')       ? janelasDiarias(regra, de, limite)
+                                          : janelasSemanal(regra, de, limite);
     js.forEach(function(j){
       if(j.ini>limite) return;
       var cru=pagamentoCru(regra, j);
@@ -221,6 +235,7 @@ function gerarLocal(regras, precos, local, de, ate, extras){
 }
 function rotuloJanela(j){
   var a=dataBR(j.ini).slice(0,5), b=dataBR(j.fim).slice(0,5);
+  if(j.ini===j.fim) return DIA_ABREV[diaSemana(j.ini)]+' '+a;
   return DIA_ABREV[diaSemana(j.ini)]+' '+a+' a '+DIA_ABREV[diaSemana(j.fim)]+' '+b;
 }
 function gerar(regras, precos, locais, de, ate, extras){
@@ -240,10 +255,16 @@ function descreverRegra(r){
     });
     return 'Fechamento '+partes.join('; ')+'.';
   }
-  var dur=Number(r.diasDuracao||7);
-  var fimDia=(Number(r.diaInicio)+dur-1)%7;
   if(r.pagTipo==='proximo_dia_semana') p='paga na '+DIA_NOME[Number(r.pagValor)].toLowerCase()+' seguinte';
   else p='paga '+Number(r.pagValor)+' dia'+(Number(r.pagValor)===1?'':'s')+' depois do fechamento';
+  if(r.ciclo==='diario'){
+    return 'Cada entrega é um fechamento e '+
+      (r.pagTipo==='proximo_dia_semana'
+        ? 'paga na '+DIA_NOME[Number(r.pagValor)].toLowerCase()+' seguinte à entrega'
+        : 'paga '+Number(r.pagValor)+' dia'+(Number(r.pagValor)===1?'':'s')+' depois da entrega')+'.';
+  }
+  var dur=Number(r.diasDuracao||7);
+  var fimDia=(Number(r.diaInicio)+dur-1)%7;
   return 'Fechamento de '+DIA_NOME[Number(r.diaInicio)].toLowerCase()+' a '+DIA_NOME[fimDia].toLowerCase()+
          ' e '+p+'.'+(dur<7 && r.anexaDiasSoltos!==false ? ' Entrega em '+DIA_NOME[(Number(r.diaInicio)+6)%7].toLowerCase()+' entra no fechamento que acabou de fechar.' : '');
 }
@@ -271,7 +292,7 @@ var API={
   iso:iso, dt:dt, addDias:addDias, diaSemana:diaSemana, dataBR:dataBR, diasEntre:diasEntre,
   ultimoDiaMes:ultimoDiaMes,
   pascoa:pascoa, feriados:feriados, feriadoNome:feriadoNome, ehDiaUtil:ehDiaUtil, proximoDiaUtil:proximoDiaUtil,
-  precoNaData:precoNaData, versoesDoLocal:versoesDoLocal,
+  precoNaData:precoNaData, versoesDoLocal:versoesDoLocal, janelasDiarias:janelasDiarias,
   gerar:gerar, gerarLocal:gerarLocal, pagamentoCru:pagamentoCru,
   descreverRegra:descreverRegra, conferirVigencia:conferirVigencia
 };
@@ -598,7 +619,12 @@ function render(){
   // que fechou no mês passado e vence dentro do período.
   var desde=FECH.addDias(de, -maxAtrasoRegras());
   var lista=FECH.gerar(rs, ps, alvo, desde, ate)
-               .filter(function(f){ return f.pagamento>=de && f.pagamento<=ate; });
+               .filter(function(f){ return f.pagamento>=de && f.pagamento<=ate; })
+               // No ciclo "a cada entrega" o dia sem viagem não é um fechamento vazio:
+               // ele não é fechamento nenhum. O motor gera dia a dia porque não
+               // conhece o Cadastro, e é aqui que o dia sem entrega cai fora. Nos
+               // outros ciclos a janela existe mesmo vazia, e continua aparecendo.
+               .filter(function(f){ return f.regraCiclo!=='diario' || entregas(f).viagens>0; });
   // statusDe() não depende de nada que apurar() calcula, então dá para recortar
   // aqui e deixar KPIs, tabelas e gráficos todos sobre a mesma fatia.
   if(fStatus) lista=lista.filter(function(f){ return statusDe(f,hoje).k===fStatus; });
@@ -988,9 +1014,17 @@ function fecharRegra(){ el('fcRegraOverlay').classList.remove('show'); _editLoca
 function cicloSel(){ var e=document.querySelector('[name=fcrciclo]:checked'); return e?e.value:'mensal_dias'; }
 function pagSel(){ var e=document.querySelector('[name=fcrpag]:checked'); return e?e.value:'dias_apos_fim'; }
 function trocaCiclo(){
-  var m=cicloSel()==='mensal_dias';
-  el('fcrBlocoMensal').style.display=m?'':'none';
-  el('fcrBlocoSemanal').style.display=m?'none':'';
+  var c=cicloSel(), diario=(c==='diario');
+  el('fcrBlocoMensal').style.display=(c==='mensal_dias')?'':'none';
+  el('fcrBlocoSemanal').style.display=(c==='semanal')?'':'none';
+  // O vencimento é do semanal E do diário; só o mensal tem o dele dentro do corte.
+  el('fcrBlocoPag').style.display=(c==='mensal_dias')?'none':'';
+  // No ciclo diário não existe "período de fechamento", então some um passo e o
+  // prazo conta a partir da ENTREGA, que é como o cliente fala.
+  el('fcrPagLbl').textContent=diario?'2º — o vencimento':'3º — o vencimento';
+  el('fcrPrecoNum').textContent=diario?'3º':'4º';
+  el('fcrPagTxtDias').textContent=diario?'tantos dias depois da entrega':'tantos dias depois do fechamento';
+  el('fcrPagTxtSem').textContent=diario?'no próximo dia da semana após a entrega':'no próximo dia da semana';
   previaRegra();
 }
 function trocaPag(){
@@ -1035,12 +1069,15 @@ function regraDoForm(){
         return {r:r, erro:'Os cortes se sobrepõem: o dia '+c.diaIni+' já está dentro do corte anterior.'};
     }
   } else {
-    r.diaInicio=Number(el('fcrDiaIni').value);
-    r.diasDuracao=Number(el('fcrDur').value);
-    r.anexaDiasSoltos=el('fcrAnexa').checked;
+    // Diário não tem período: a janela é o dia da entrega. Só o vencimento é lido.
+    if(r.ciclo!=='diario'){
+      r.diaInicio=Number(el('fcrDiaIni').value);
+      r.diasDuracao=Number(el('fcrDur').value);
+      r.anexaDiasSoltos=el('fcrAnexa').checked;
+    }
     r.pagTipo=pagSel();
     r.pagValor=(r.pagTipo==='proximo_dia_semana')?Number(el('fcrPagSemana').value):Number(el('fcrPagDias').value);
-    if(!(r.pagValor>=0)) return {r:r, erro:'Informe em quantos dias o cliente paga depois do fechamento.'};
+    if(!(r.pagValor>=0)) return {r:r, erro:'Informe em quantos dias o cliente paga depois d'+(r.ciclo==='diario'?'a entrega':'o fechamento')+'.'};
   }
   if(!local) return {r:r, erro:'Escolha o local de descarga.'};
   if(!vig) return {r:r, erro:'Informe a partir de que data a regra vale.'};
@@ -1106,9 +1143,10 @@ function previaRegra(){
   if(!js.length){
     h+='<div class="fc-previa-erro">Com esses dados não nasce nenhum fechamento. Confira os cortes.</div>';
   } else {
-    h+='<table class="fc-previa-tbl"><thead><tr><th>Fechamento</th><th>Vence em</th></tr></thead><tbody>';
+    var diario=(r.ciclo==='diario');
+    h+='<table class="fc-previa-tbl"><thead><tr><th>'+(diario?'Entrega em':'Fechamento')+'</th><th>Vence em</th></tr></thead><tbody>';
     js.slice(0,4).forEach(function(j){
-      h+='<tr><td>'+FECH.dataBR(j.ini)+' a '+FECH.dataBR(j.fim)+'</td>'+
+      h+='<tr><td>'+(diario?FECH.dataBR(j.ini):(FECH.dataBR(j.ini)+' a '+FECH.dataBR(j.fim)))+'</td>'+
          '<td>'+FECH.dataBR(j.pagamento)+' <span class="fc-mut">'+FECH.DIA_NOME[FECH.diaSemana(j.pagamento)].replace('-feira','')+'</span>'+
          (j.ajustado?' <span style="color:var(--yellow);font-size:10.5px">adiado — '+esc(j.motivoAjuste)+'</span>':'')+'</td></tr>';
     });
@@ -1119,6 +1157,10 @@ function previaRegra(){
     }
     if(r.ciclo==='mensal_dias'){
       buracosDosCortes(r.cortes).forEach(function(m){ h+='<div class="fc-previa-erro">⚠️ '+esc(m)+'</div>'; });
+    }
+    if(diario){
+      h+='<div class="fc-previa-nota">São os quatro primeiros dias, só de exemplo. Na tabela aparece '+
+         '<b>uma linha por dia em que houve entrega</b> — dia sem viagem não vira fechamento.</div>';
     }
     var pvF=num(el('fcrPreco').value);
     var uF=r.local?unidadeDe(r.local):'TON';
@@ -1178,7 +1220,10 @@ function salvarRegra(){
     dia_inicio:null, dias_duracao:null, anexa_dias_soltos:true, pag_tipo:null, pag_valor:null, cortes:null
   };
   if(r.ciclo==='mensal_dias'){ row.cortes=r.cortes; }
-  else {
+  else if(r.ciclo==='diario'){
+    // Sem dia de início nem duração: a migration 0035 só exige o vencimento.
+    row.pag_tipo=r.pagTipo; row.pag_valor=r.pagValor;
+  } else {
     row.dia_inicio=r.diaInicio; row.dias_duracao=r.diasDuracao;
     row.anexa_dias_soltos=r.anexaDiasSoltos; row.pag_tipo=r.pagTipo; row.pag_valor=r.pagValor;
   }

@@ -157,6 +157,7 @@
       <div class="fc-radio-row">
         <label><input type="radio" name="fcrciclo" value="mensal_dias" onchange="fcTrocaCiclo()"><span class="fc-rb-txt"><b>Por dias do mês</b><span class="fc-mut">ex: do dia 1 ao 10</span></span></label>
         <label><input type="radio" name="fcrciclo" value="semanal" onchange="fcTrocaCiclo()"><span class="fc-rb-txt"><b>Por dia da semana</b><span class="fc-mut">ex: quarta a terça</span></span></label>
+        <label><input type="radio" name="fcrciclo" value="diario" onchange="fcTrocaCiclo()"><span class="fc-rb-txt"><b>A cada entrega</b><span class="fc-mut">cada viagem fecha sozinha</span></span></label>
       </div>
     </div>
 
@@ -178,11 +179,14 @@
       </div>
       <div class="fc-campo"><label class="fc-chk"><input type="checkbox" id="fcrAnexa" checked onchange="fcPrevia()">
         dia que sobra fora da janela entra no fechamento que acabou de fechar</label></div>
-      <div class="fc-mini-lbl">3º — o vencimento</div>
+    </div>
+
+    <div id="fcrBlocoPag" style="display:none">
+      <div class="fc-mini-lbl" id="fcrPagLbl">3º — o vencimento</div>
       <div class="fc-campo">
         <div class="fc-radio-row">
-          <label><input type="radio" name="fcrpag" value="dias_apos_fim" onchange="fcTrocaPag()"><span class="fc-rb-txt">tantos dias depois do fechamento</span></label>
-          <label><input type="radio" name="fcrpag" value="proximo_dia_semana" onchange="fcTrocaPag()"><span class="fc-rb-txt">no próximo dia da semana</span></label>
+          <label><input type="radio" name="fcrpag" value="dias_apos_fim" onchange="fcTrocaPag()"><span class="fc-rb-txt" id="fcrPagTxtDias">tantos dias depois do fechamento</span></label>
+          <label><input type="radio" name="fcrpag" value="proximo_dia_semana" onchange="fcTrocaPag()"><span class="fc-rb-txt" id="fcrPagTxtSem">no próximo dia da semana</span></label>
         </div>
         <div id="fcrPagDiasBox"><input type="number" id="fcrPagDias" min="0" max="120" style="width:120px;padding:8px 11px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Barlow',sans-serif" onchange="fcPrevia()" oninput="fcPrevia()"> <span class="fc-mut" style="font-size:12px">dias corridos</span></div>
         <div id="fcrPagSemanaBox" style="display:none">
@@ -210,7 +214,7 @@
       <button class="btn btn-secondary btn-sm" onclick="fcAddCorte()">➕ adicionar corte</button>
     </div>
 
-    <div class="fc-mini-lbl">4º — preço por <span id="fcrLblUni">TON</span> (R$)</div>
+    <div class="fc-mini-lbl"><span id="fcrPrecoNum">4º</span> — preço por <span id="fcrLblUni">TON</span> (R$)</div>
     <div class="fc-campo">
       <input type="text" inputmode="decimal" id="fcrPreco" placeholder="0,00" style="width:180px">
       <div class="fc-mut" style="font-size:11.5px;line-height:1.5;margin-top:5px" id="fcrPrecoAjuda"></div>
